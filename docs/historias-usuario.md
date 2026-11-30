@@ -1,413 +1,360 @@
-# Historias de usuario
+# Historias de usuario y criterios de aceptación
 
-**Proyecto:** Sistema de gestión de matrícula y control de asistencia — Academia Preuniversitaria San Fernando
-**Curso:** Técnicas de Programación Orientada a Objetos (SIST1202A) — UPN Cajamarca, 2026-2
-**Semanas del sílabo:** 8, 10, 12 y 13
+**Proyecto:** Sistema de gestión de matrícula, pagos y control de asistencia — Academia Preuniversitaria San Fernando  
+**Curso:** Técnicas de Programación Orientada a Objetos (SIST1202A) — UPN, 2026-2  
+**Versión:** proyecto final (Java 21 + Swing con el diseñador de formularios de NetBeans + MySQL con JDBC)
 
-Cada historia corresponde a uno de los veintidós requerimientos funcionales implementados y tiene cuatro escenarios de aceptación verificables en la ejecución del programa. HU-01 a HU-15 se implementaron en las semanas 7 a 11 (versión de consola); HU-16 a HU-22, en las semanas 12 y 13, junto con la interfaz gráfica en Swing. Las capturas que prueban cada criterio están en la carpeta `evidencias/`. La versión en hoja de cálculo, con la trazabilidad completa hacia las clases Java y el integrante responsable, se encuentra en `docs/Historias_Usuario_Academia.xlsx`.
+Este documento es la versión en texto de `docs/Plantilla Historias Usuario_.xlsx`. Cada historia sigue el formato *Como… necesito… con la finalidad de…* (Cohn, 2004) y tiene entre cuatro y seis escenarios con contexto, evento y resultado esperado. La columna **Evidencia** indica la captura de `evidencias/` o el caso de `evidencias/log_pruebas_bd.txt` que lo demuestra.
 
-**Roles identificados:** directora académica, coordinador de admisión, asistente de admisión, auxiliar de aula y asistente de sistemas.
+| Historia | Requerimiento | Título | Responsable |
+|---|---|---|---|
+| HU-01 | RF-01 | Registrar en la oferta cada ciclo regular o ciclo intensivo con los datos que son propios de su tipo | Rojas Valdivia, Jhann Frank |
+| HU-02 | RF-02 | Que el sistema impida registrar dos veces el mismo ciclo, comparando su código | Rojas Valdivia, Jhann Frank |
+| HU-03 | RF-03 · RF-35 | Que el sistema clasifique solo cada ciclo en categoría básica, intermedia o premium y le asigne su descuento propio | Cachi Tantaleán, Anderson Alexis |
+| HU-04 | RF-04 · RF-48 | Modificar los datos de un ciclo y eliminar los ciclos que se registraron por error | Rojas Valdivia, Jhann Frank |
+| HU-05 | RF-09 | Registrar a cada docente con su especialidad, su tarifa por hora, su bonificación y sus horas dictadas | Rojas Valdivia, Jhann Frank |
+| HU-06 | RF-47 | Modificar o eliminar a un docente y ver su pago del mes con la bonificación por tutorías | Rojas Valdivia, Jhann Frank |
+| HU-07 | RF-15 | Registrar al postulante con su documento, sus datos de contacto, su colegio, la carrera a la que postula y su apoderado | Chuquimango Verástegui, Jhocep Jhanpier |
+| HU-08 | RF-16 | Que el sistema reconozca al postulante que ya está registrado y actualice su última visita en lugar de crearlo otra vez | Chuquimango Verástegui, Jhocep Jhanpier |
+| HU-09 | RF-46 | Buscar a un estudiante, modificar sus datos y eliminarlo si se registró por error | Chuquimango Verástegui, Jhocep Jhanpier |
+| HU-10 | RF-17 · RF-21 | Ver el historial de ciclos de cada estudiante y saber si es nuevo o ya llevó otros ciclos con nosotros | Chuquimango Verástegui, Jhocep Jhanpier |
+| HU-11 | RF-22 | Configurar la campaña de descuento vigente y que el sistema aplique además el descuento propio de cada tipo de ciclo | Cachi Tantaleán, Anderson Alexis |
+| HU-12 | RF-23 | Cotizar el precio final con todo el desglose y el cronograma a la vista, sin registrar la matrícula | Rodrigo Ortiz, Sumil Arturo |
+| HU-13 | RF-24 | Registrar la matrícula al contado o en cuotas, asociada al estudiante, al docente tutor y al ciclo | Rodrigo Ortiz, Sumil Arturo |
+| HU-14 | RF-25 | Que el sistema impida matricular a alguien en un ciclo sin vacantes o en el que ya está matriculado | Rodrigo Ortiz, Sumil Arturo |
+| HU-15 | RF-27 | Ver el cronograma de cuotas de cada matrícula y registrar el pago de cada una | Rodrigo Ortiz, Sumil Arturo |
+| HU-16 | RF-28 | Anular una matrícula hecha por error y que la vacante vuelva al ciclo | Rodrigo Ortiz, Sumil Arturo |
+| HU-17 | RF-31 | Registrar la asistencia de cada estudiante a las sesiones de su ciclo, con su estado y una observación | Cachi Tantaleán, Anderson Alexis |
+| HU-18 | RF-36 · RF-50 | El porcentaje de asistencia de cada estudiante por ciclo y poder corregir un registro equivocado | Cachi Tantaleán, Anderson Alexis |
+| HU-19 | RF-37 · RF-49 | Ver en una sola pantalla los indicadores del periodo y gráficos de matrículas, ingresos y forma de pago | Cachi Tantaleán, Anderson Alexis |
+| HU-20 | RF-40 · RF-42 | Que toda la información se guarde en una base de datos MySQL y se recupere sola al abrir el programa | Chuquimango Verástegui, Jhocep Jhanpier |
+| HU-21 | RF-39 | Exportar el historial de matrículas a un archivo CSV que se abra en Excel | Chuquimango Verástegui, Jhocep Jhanpier |
+| HU-22 | RF-43 | Trabajar con ventanas, menús, tablas y botones en lugar de responder preguntas en la consola | Rojas Valdivia, Jhann Frank |
+| HU-23 | RF-15 | Registrar los datos del apoderado de cada estudiante (documento, nombres, apellidos, parentesco, teléfono y correo) en una sección de la ficha del estudiante | Chuquimango Verástegui, Jhocep Jhanpier |
 
 ---
 
-## HU-01 — RF-01 · Sección «1. Registro de ciclos y cursos» del programa
+## Módulo 1 — Oferta Académica
 
-**Como coordinador de admisión de la academia**  
-**Necesito registrar en la oferta cada ciclo regular o curso intensivo con los datos que son propios de su tipo**  
-**Con la finalidad de que todos los asesores ofrezcan lo mismo y con las mismas condiciones.**
+*Clases Ciclo, CicloRegular y CicloIntensivo · FrmCiclos (.java + .form) · CicloController · tablas ciclo, ciclo_regular y ciclo_intensivo*
 
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+### HU-01 (RF-01) — Ventana Ciclos
+
+**Como coordinador de admisión de la academia**, necesito registrar en la oferta cada ciclo regular o ciclo intensivo con los datos que son propios de su tipo, con la finalidad de que todos los asesores ofrezcan lo mismo y con las mismas condiciones.  
+Responsable: Rojas Valdivia, Jhann Frank
+
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Alta de un ciclo regular | En caso que el operador elija el tipo CICLO y todos los datos cumplan las validaciones | cuando se crea el objeto y el programa comprueba c instanceof CicloRegular para hacer el downcasting | el sistema pide turno, meses de duración y número de simulacros, y guarda el objeto en la colección de Ciclo | `CicloRegular / Ciclo / AcademiaSanFernando` |
-| 2 | Alta de un curso intensivo | En caso que el operador elija el tipo CURSO | cuando se crea el objeto y se hace el downcasting a CursoIntensivo | el sistema pide área, semanas y horas diarias en lugar de los datos del ciclo regular | `CursoIntensivo / Ciclo` |
-| 3 | Orden obligatorio de las fechas | En caso que se intente asignar la fecha de fin sin haber asignado la de inicio | cuando setFec_fin() encuentra que fec_inicio todavía es null | el sistema exige ingresar primero la fecha de inicio y vuelve a pedir el dato | `Ciclo` |
-| 4 | Aforo del ciclo presencial | En caso que la modalidad sea PRESENCIAL y se pidan más de 45 vacantes | cuando se invoca setVacantes(), que primero comprueba que la modalidad esté asignada | el sistema rechaza el dato porque ningún aula de la academia pasa de 45 sitios | `Ciclo` |
+| 1 | Alta de un ciclo regular | En caso que el operador elija el tipo CICLO REGULAR y todos los datos cumplan las validaciones | cuando pulsa Registrar y el controlador guarda la fila en ciclo y en ciclo_regular dentro de una transacción | el sistema confirma el registro, muestra la categoría y el descuento calculados y el ciclo aparece en la tabla | CICLO REGULAR CIC-003 registrado. Categoría: INTERMEDIO   Descuento propio: 8.0%  (03_ciclo_registrado.png) |
+| 2 | Alta de un ciclo intensivo | En caso que el operador elija el tipo CICLO INTENSIVO | cuando cambia el combo Tipo y luego pulsa Registrar | el formulario cambia los campos a área, semanas y horas diarias, y el ciclo se guarda en ciclo y en ciclo_intensivo | Registrar ciclo intensivo INT-001 -> aceptado  (log_pruebas_bd.txt, CIC-REG) |
+| 3 | Prefijo del código según el tipo | En caso que se registre un ciclo intensivo con un código que empieza con CIC- | cuando setCodigo() compara el prefijo con getPrefijo(), que cada clase hija responde distinto (polimorfismo) | el sistema rechaza el código e indica el formato correcto para ese tipo | Error: el código de un ciclo intensivo debe tener el formato INT-000  (04_ciclo_validaciones.png) |
+| 4 | Todas las validaciones en un solo mensaje | En caso que varios datos sean inválidos a la vez | cuando la ventana llama a los setters y recoge los mensajes de error que imprimen | el sistema muestra todos los errores juntos, no registra nada y conserva lo escrito para corregirlo | 7 errores: formato INT-000, nombre, fechas, costo, 45 vacantes por aula, semanas y horas  (04_ciclo_validaciones.png) |
 
-**Integrante responsable:** Rojas Valdivia, Jhann Frank
+### HU-02 (RF-02) — Ventana Ciclos
 
----
+**Como coordinador de admisión de la academia**, necesito que el sistema impida registrar dos veces el mismo ciclo, comparando su código, con la finalidad de que la oferta no muestre ciclos repetidos con vacantes distintas.  
+Responsable: Rojas Valdivia, Jhann Frank
 
-## HU-02 — RF-02 · Sección «1. Registro de ciclos y cursos» del programa
-
-**Como coordinador de admisión de la academia**  
-**Necesito que el sistema impida registrar dos veces el mismo ciclo, comparando su código**  
-**Con la finalidad de que la oferta no muestre ciclos repetidos con vacantes distintas.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Código nuevo aceptado | En caso que el código ingresado no exista en la colección de ciclos | cuando el recorrido termina sin encontrar coincidencia | el sistema asigna el código y continúa con el resto del registro | `AcademiaSanFernando / Ciclo` |
-| 2 | Código repetido rechazado | En caso que ya exista un ciclo con ese código | cuando el recorrido encuentra la coincidencia y pone la bandera repetido en true | el sistema muestra el error con el código en mayúsculas y no registra el ciclo | `AcademiaSanFernando` |
-| 3 | Comparación sin distinguir mayúsculas | En caso que el código se escriba en minúsculas | cuando la comparación se hace con equalsIgnoreCase() | el sistema lo detecta igualmente como duplicado | `AcademiaSanFernando` |
-| 4 | La oferta no se altera | En caso que se haya rechazado un código duplicado | cuando se consulta el tamaño de la colección de ciclos | el sistema devuelve la misma cantidad que antes del intento, sin objetos a medio construir | `AcademiaSanFernando` |
+| 1 | Código nuevo aceptado | En caso que el código ingresado no exista en la tabla ciclo | cuando existeCodigo() hace SELECT COUNT(*) con ese código y devuelve 0 | el sistema continúa con el registro | CICLO REGULAR CIC-003 registrado  (03_ciclo_registrado.png) |
+| 2 | Código repetido rechazado | En caso que ya exista un ciclo con ese código | cuando agregarCiclo() encuentra el código antes de hacer el INSERT | el sistema muestra el error y no registra el ciclo | Error: el código CIC-001 ya está registrado  (log_pruebas_bd.txt, CIC-DUP) |
+| 3 | Respaldo en la base de datos | En caso que alguien intente insertar el código repetido directamente en MySQL | cuando se ejecuta el INSERT sobre la tabla ciclo | MySQL lo rechaza por la restricción UNIQUE de la columna codigo | La base rechaza el duplicado (Duplicate entry 'CIC-001')  (log_pruebas_bd.txt, UQ-CIC) |
+| 4 | La oferta no se altera | En caso que se haya rechazado un código duplicado | cuando se vuelve a listar la oferta | el sistema devuelve la misma cantidad de ciclos que antes del intento | listarCiclos() devuelve 5 ciclos  (log_pruebas_bd.txt, CIC-LIS) |
 
-**Integrante responsable:** Rojas Valdivia, Jhann Frank
+### HU-03 (RF-03 · RF-35) — Ventana Ciclos
 
----
+**Como directora académica**, necesito que el sistema clasifique solo cada ciclo en categoría básica, intermedia o premium y le asigne su descuento propio, con la finalidad de que el asesor no decida la categoría a ojo y toda la oferta se ordene con el mismo criterio.  
+Responsable: Cachi Tantaleán, Anderson Alexis
 
-## HU-03 — RF-03 · Sección «1. Registro de ciclos y cursos» del programa
-
-**Como directora académica**  
-**Necesito que el sistema clasifique solo cada ciclo en categoría básica, intermedia o premium**  
-**Con la finalidad de que el asesor no decida la categoría a ojo y toda la oferta se ordene con el mismo criterio.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Categoría del ciclo regular por costo | En caso que el ciclo sea regular | cuando se invoca calcularCategoria() | el sistema devuelve BASICO bajo S/ 600, INTERMEDIO hasta S/ 1200 y PREMIUM por encima | `CicloRegular` |
-| 2 | Categoría del curso por carga horaria | En caso que el curso intensivo tenga 6 o más horas diarias | cuando se invoca calcularCategoria() | el sistema devuelve PREMIUM sin llegar a evaluar el costo | `CursoIntensivo` |
-| 3 | Categoría del curso por costo | En caso que el curso intensivo tenga menos de 6 horas diarias | cuando se invoca calcularCategoria() | el sistema clasifica por costo: bajo S/ 400 BASICO, hasta S/ 900 INTERMEDIO, por encima PREMIUM | `CursoIntensivo` |
-| 4 | Clasificación sin intervención del operador | En caso que se termine de registrar un ciclo o curso | cuando el programa imprime la confirmación del registro | el sistema informa la categoría y el descuento asignados sin que el operador los haya ingresado | `Ciclo / AcademiaSanFernando` |
+| 1 | Categoría del ciclo regular por costo | En caso que el ciclo sea regular | cuando se invoca calcularCategoria() de CicloRegular | el sistema devuelve BASICO bajo S/ 600, INTERMEDIO hasta S/ 1200 y PREMIUM por encima | CIC-001 PREMIUM · CIC-002 INTERMEDIO  (02_ciclos_detalle.png) |
+| 2 | Categoría del ciclo intensivo por carga horaria | En caso que el ciclo intensivo tenga 6 o más horas diarias | cuando se invoca calcularCategoria() de CicloIntensivo | el sistema devuelve PREMIUM sin evaluar el costo | INT-003 PREMIUM  (02_ciclos_detalle.png) |
+| 3 | Descuento propio de cada tipo | En caso que el ciclo regular sea VIRTUAL o el intensivo dure 4 semanas o menos | cuando se invoca calcularDescuento(), que cada clase hija sobrescribe | el sistema asigna 8 % al regular virtual y 6 % al intensivo corto; en otro caso 0 % | CIC-003 VIRTUAL: Descuento propio 8.0%  ·  INT-001: 6.0% (MAT-017)  (03_ciclo_registrado.png, log_pruebas_bd.txt) |
+| 4 | Filtro por categoría y tipo | En caso que la coordinadora quiera ver solo los ciclos premium | cuando elige PREMIUM en el filtro de categoría | la tabla muestra solo los ciclos de esa categoría | listarPorCategoria("PREMIUM") devuelve CIC-001 e INT-003  (05_ciclos_filtro_premium.png) |
 
-**Integrante responsable:** Cachi Tantaleán, Anderson Alexis
+### HU-04 (RF-04 · RF-48) — Ventana Ciclos
 
----
+**Como coordinador de admisión de la academia**, necesito modificar los datos de un ciclo y eliminar los ciclos que se registraron por error, con la finalidad de corregir la oferta sin perder las matrículas que ya existen.  
+Responsable: Rojas Valdivia, Jhann Frank
 
-## HU-04 — RF-09 · Sección «2. Registro de docentes» del programa
-
-**Como directora académica**  
-**Necesito registrar a cada docente con su especialidad, su tarifa por hora y su bonificación, y que el sistema acumule sus horas y las matrículas que tutorea**  
-**Con la finalidad de armar la planilla del mes sin rehacer la cuenta a mano.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Registro válido del docente | En caso que el código tenga el formato DOC-000, la tarifa esté entre 15 y 120 soles y la bonificación entre 1 y 5 por ciento | cuando se completa el ingreso y se agrega a la colección de Persona por upcasting | el sistema confirma el registro y el docente queda disponible para asignarlo como tutor | `Docente / Persona` |
-| 2 | Especialidad no reconocida | En caso que la especialidad no sea una de las seis que dicta la academia | cuando se invoca setEspecialidad() | el sistema rechaza el valor, muestra la lista completa y vuelve a pedirlo | `Docente` |
-| 3 | Documento ya registrado | En caso que el documento ya pertenezca a otra persona de la colección | cuando el recorrido sobre personas encuentra la coincidencia | el sistema no registra al docente e informa el documento duplicado | `AcademiaSanFernando` |
-| 4 | Cálculo del pago del mes | En caso que el docente tenga 80 horas dictadas a S/ 35 y haya gestionado S/ 5096.30 en matrículas con 3 % de bonificación | cuando se invocan calcularPagoHoras(), calcularBonificacion() y calcularPagoTotal() | el sistema devuelve 2800.00, 152.89 y 2952.89 respectivamente, redondeados a dos decimales | `Docente` |
-
-**Integrante responsable:** Rojas Valdivia, Jhann Frank
+| 1 | Selección en la tabla | En caso que el operador haga clic en un ciclo de la tabla | cuando se dispara el listener de selección de la tabla | el sistema carga sus datos en el formulario y muestra el detalle del ciclo | Formulario en modo "Editando INT-003"  (02_ciclos_detalle.png) |
+| 2 | Modificar un ciclo | En caso que se cambie el nombre de un ciclo existente | cuando pulsa Modificar y el controlador ejecuta los UPDATE en ciclo y en su tabla hija | el sistema guarda el cambio y refresca la tabla | Modificar nombre de INT-002 -> aceptado  (log_pruebas_bd.txt, CIC-MOD) |
+| 3 | Ciclo con matriculados | En caso que el ciclo tenga matrículas | cuando pulsa Eliminar y eliminarCiclo() cuenta sus matrículas | el sistema no lo elimina e indica que primero hay que anular las matrículas | Error: no se puede eliminar CIC-001 porque tiene 3 matrícula(s); anúlelas primero  (log_pruebas_bd.txt, ELI-CIC) |
+| 4 | Ciclo sin matriculados | En caso que el ciclo no tenga matrículas ni asistencias | cuando se confirma la eliminación | el sistema borra el ciclo y su fila de ciclo_regular se borra en cascada | Eliminar CIC-099 -> aceptado; la fila de ciclo_regular se borra en cascada  (log_pruebas_bd.txt, ELI-CI2) |
 
 ---
 
-## HU-05 — RF-15 · Sección «3. Registro de estudiantes» del programa
+## Módulo 2 — Plana Docente
 
-**Como asistente de admisión**  
-**Necesito registrar al postulante con su documento, sus datos de contacto, su colegio, la carrera a la que postula y su apoderado**  
-**Con la finalidad de poder matricularlo y de poder ubicar a su familia durante el ciclo.**
+*Clases Persona y Docente · FrmDocentes (.java + .form) · PersonaController · tablas persona y docente*
 
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+### HU-05 (RF-09) — Ventana Docentes
+
+**Como directora académica**, necesito registrar a cada docente con su especialidad, su tarifa por hora, su bonificación y sus horas dictadas, con la finalidad de asignarlo como tutor y armar la planilla del mes sin rehacer la cuenta a mano.  
+Responsable: Rojas Valdivia, Jhann Frank
+
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Registro válido del estudiante | En caso que todos los datos cumplan las validaciones de la clase base y de la clase Estudiante | cuando se completa el ingreso y se agrega a la colección de Persona por upcasting | el sistema confirma el registro y fija la fecha de hoy como su última visita | `Estudiante / Persona` |
-| 2 | Documento con longitud incorrecta | En caso que el tipo sea DNI y el número no tenga 8 dígitos | cuando se invoca setNro_doc(), que antes comprueba que el tipo ya esté asignado | el sistema rechaza el dato, indica la longitud esperada y vuelve a pedirlo | `Persona` |
-| 3 | Edad fuera del rango del postulante | En caso que la fecha de nacimiento dé una edad menor a 14 o mayor a 30 años | cuando se invoca setFec_nacimiento() | el sistema rechaza la fecha, informa el rango permitido y la edad que calculó | `Estudiante` |
-| 4 | Menor de edad sin apoderado | En caso que la edad calculada sea menor a 18 y el nombre del apoderado tenga menos de 5 caracteres | cuando setApoderado() evalúa esMenorDeEdad() | el sistema bloquea el dato y exige el nombre del apoderado antes de continuar | `Estudiante` |
+| 1 | Registro válido del docente | En caso que el código tenga el formato DOC-000, la tarifa esté entre 15 y 120 soles y la bonificación entre 1 y 5 % | cuando pulsa Registrar y el controlador inserta en persona y en docente dentro de una transacción | el sistema confirma el registro con el pago por horas y el docente queda disponible como tutor | Docente DOC-005 registrado: Milagros Chávez Rabanal / Pago por horas: S/ 960.00  (15_docente_registrado.png) |
+| 2 | Tarifa fuera de rango | En caso que la tarifa por hora sea mayor a 120 soles | cuando se invoca setTarifa_hora() | el sistema rechaza el dato y no registra al docente | Error: la tarifa por hora debe estar entre S/ 15 y S/ 120  (log_pruebas_bd.txt, DOC-VAL) |
+| 3 | Documento ya registrado | En caso que el documento ya pertenezca a otra persona | cuando agregarDocente() busca el documento en la tabla persona | el sistema no registra al docente e indica a quién pertenece el documento | Error: el documento 41256378 ya está registrado (Rosa Elena Vásquez Mendoza)  (log_pruebas_bd.txt, DOC-DUP) |
+| 4 | Filtro por especialidad | En caso que la directora quiera ver solo una especialidad | cuando elige la especialidad en el filtro | la tabla muestra solo los docentes de esa especialidad | listarDocentes("MATEMATICA") devuelve 1  (16_docentes_plana.png) |
 
-**Integrante responsable:** Chuquimango Verástegui, Jhocep Jhanpier
+### HU-06 (RF-47) — Ventana Docentes
 
----
+**Como directora académica**, necesito modificar o eliminar a un docente y ver su pago del mes con la bonificación por tutorías, con la finalidad de mantener la plana al día y pagar a cada docente lo que corresponde.  
+Responsable: Rojas Valdivia, Jhann Frank
 
-## HU-06 — RF-16 · Sección «3. Registro de estudiantes» del programa
-
-**Como asistente de admisión**  
-**Necesito que el sistema reconozca al postulante que ya está registrado y actualice su última visita en lugar de crearlo otra vez**  
-**Con la finalidad de que un mismo estudiante no aparezca tres veces en el padrón con datos distintos.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Estudiante que vuelve a la academia | En caso que el documento ya pertenezca a un estudiante registrado | cuando el recorrido lo encuentra y se hace el downcasting a Estudiante para invocar registrarVisita() | el sistema avisa que ya estaba registrado, actualiza su última visita y muestra sus datos | `Estudiante / Persona / AcademiaSanFernando` |
-| 2 | El padrón no se duplica | En caso que el estudiante ya existiera | cuando se consulta el tamaño de la colección de personas | el sistema devuelve la misma cantidad que antes del intento | `AcademiaSanFernando` |
-| 3 | Documento que pertenece a un docente | En caso que el documento exista pero corresponda a un docente | cuando el recorrido lo encuentra pero la comprobación instanceof Estudiante falla | el sistema informa que ese documento pertenece a un docente y no registra nada | `AcademiaSanFernando` |
-| 4 | Fecha de última visita actualizada | En caso que el estudiante vuelva a la academia | cuando se invoca registrarVisita() | el sistema reemplaza la fecha anterior por la del día y la muestra en su ficha | `Estudiante` |
-
-**Integrante responsable:** Chuquimango Verástegui, Jhocep Jhanpier
+| 1 | Modificar un docente | En caso que cambie la tarifa por hora de un docente | cuando lo selecciona en la tabla, cambia el dato y pulsa Modificar | el sistema actualiza persona y docente y refresca la tabla | Modificar tarifa de DOC-002 a S/ 42 -> aceptado  (log_pruebas_bd.txt, DOC-MOD) |
+| 2 | Docente que es tutor | En caso que el docente sea tutor de alguna matrícula | cuando pulsa Eliminar y eliminarDocente() cuenta sus tutorías | el sistema no lo elimina para no dejar matrículas sin tutor | Error: no se puede eliminar a DOC-001 porque es tutor de 7 matrícula(s)  (log_pruebas_bd.txt, ELI-DOC) |
+| 3 | Sin docente seleccionado | En caso que se pulse Modificar o Eliminar sin elegir una fila | cuando el formulario comprueba la selección de la tabla | el sistema pide seleccionar primero al docente | Error: seleccione en la tabla al docente que desea modificar |
+| 4 | Pago del mes | En caso que el docente tenga horas dictadas y matrículas como tutor | cuando se calcula el pago por horas y la bonificación sobre lo que gestionó | la tabla muestra tutorías, pago por horas, bonificación y total; el tablero suma la planilla | Pago por horas S/ 2880.00 · Planilla docente: S/ 8141.70  (16_docentes_plana.png, log_pruebas_bd.txt) |
 
 ---
 
-## HU-07 — RF-17 · Sección «5. Matriculas» del programa
+## Módulo 3 — Estudiantes Y Apoderados
 
-**Como asistente de admisión**  
-**Necesito que el historial de los ciclos en los que se matriculó cada estudiante quede guardado en su propia ficha**  
-**Con la finalidad de reconocer al estudiante que vuelve y de saber qué ya llevó antes de ofrecerle algo.**
+*Clases Persona, Estudiante y Apoderado · FrmEstudiantes (.java + .form) · PersonaController · tablas persona, estudiante y apoderado*
 
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+### HU-07 (RF-15) — Ventana Estudiantes
+
+**Como asistente de admisión**, necesito registrar al postulante con su documento, sus datos de contacto, su colegio, la carrera a la que postula y su apoderado, con la finalidad de poder matricularlo y de poder ubicar a su familia durante el ciclo.  
+Responsable: Chuquimango Verástegui, Jhocep Jhanpier
+
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | La matrícula se registra en la ficha | En caso que la matrícula se confirme | cuando se invoca agregarMatricula() con el ciclo | el sistema guarda el ciclo en la lista del estudiante y actualiza su última visita | `Estudiante / Ciclo` |
-| 2 | Varias matrículas del mismo estudiante | En caso que el estudiante se haya matriculado en más de un ciclo | cuando se consulta su ficha con verDatos() | el sistema lista todos sus ciclos con tipo, código, nombre y categoría | `Estudiante` |
-| 3 | Estudiante sin matrículas | En caso que el estudiante nunca se haya matriculado | cuando se consulta su ficha | el sistema lo indica expresamente en lugar de mostrar una lista vacía | `Estudiante` |
-| 4 | La lista acumula, no reemplaza | En caso que el estudiante acumule matrículas sucesivas | cuando se consulta la colección interna de matrículas | el sistema conserva los elementos anteriores: la relación es de uno a muchos | `Estudiante` |
+| 1 | Registro válido del estudiante | En caso que todos los datos cumplan las validaciones de Persona y de Estudiante | cuando pulsa Registrar y el controlador inserta en persona y en estudiante dentro de una transacción | el sistema confirma el registro, calcula la edad y acepta nombres con tilde y ñ | Estudiante EST-011 registrado: Andrea Belén Ñontol Céspedes / Edad: 17 años (menor de edad)  (07_estudiante_registrado.png) |
+| 2 | Documento con longitud incorrecta | En caso que el tipo sea DNI y el número no tenga 8 dígitos | cuando se invoca setNro_doc(), que antes comprueba el tipo de documento | el sistema rechaza el dato e indica la longitud esperada | Error: el DNI debe tener 8 dígitos  (08_estudiante_validaciones.png) |
+| 3 | Menor de edad sin apoderado | En caso que la edad calculada sea menor a 18 y la sección del apoderado esté vacía | cuando setApoderado() evalúa esMenorDeEdad() | el sistema exige los datos del apoderado | Error: el postulante es menor de edad (15 años), registre los datos de su apoderado  (08_estudiante_validaciones.png) |
+| 4 | Código ya usado | En caso que el código EST-000 ya pertenezca a otra persona | cuando agregarEstudiante() comprueba el código antes del INSERT | el sistema no registra al estudiante | Error: el código EST-001 ya pertenece a otra persona  (log_pruebas_bd.txt, EST-COD) |
 
-**Integrante responsable:** Chuquimango Verástegui, Jhocep Jhanpier
+### HU-08 (RF-16) — Ventana Estudiantes
 
----
+**Como asistente de admisión**, necesito que el sistema reconozca al postulante que ya está registrado y actualice su última visita en lugar de crearlo otra vez, con la finalidad de que un mismo estudiante no aparezca dos veces en el padrón con datos distintos.  
+Responsable: Chuquimango Verástegui, Jhocep Jhanpier
 
-## HU-08 — RF-22 · Sección «4. Campana de descuento» del programa
-
-**Como directora académica**  
-**Necesito configurar la campaña de descuento vigente y que el sistema aplique además el descuento propio de cada tipo de ciclo**  
-**Con la finalidad de que todos los asesores cobren el mismo precio y nadie invente descuentos.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Campaña configurada | En caso que la dirección indique que hay una campaña vigente | cuando ingresa su nombre y un porcentaje entre 0 y 25 | el sistema guarda la campaña y la aplica a todas las matrículas del periodo | `AcademiaSanFernando` |
-| 2 | Descuento fuera de rango | En caso que el porcentaje ingresado sea negativo o mayor a 25 | cuando el bucle while valida el valor | el sistema rechaza el dato, explica el rango permitido y vuelve a pedirlo | `AcademiaSanFernando` |
-| 3 | Descuento del ciclo virtual | En caso que el ciclo regular tenga modalidad VIRTUAL | cuando Matricula invoca ciclo.calcularDescuento() | el sistema aplica 8 % adicional, ejecutando la versión de CicloRegular por polimorfismo | `CicloRegular / Matricula` |
-| 4 | Descuento vacacional del curso | En caso que el curso intensivo dure 4 semanas o menos | cuando Matricula invoca el mismo método sin saber de qué tipo es el ciclo | el sistema aplica 6 % adicional, ejecutando la versión de CursoIntensivo | `CursoIntensivo / Matricula` |
+| 1 | Estudiante que vuelve a la academia | En caso que el documento ya pertenezca a un estudiante | cuando pulsa Buscar o Registrar y buscarPorDocumento() devuelve un Estudiante (downcasting) | el sistema avisa que ya estaba registrado, actualiza su última visita y lo selecciona en la tabla | El estudiante ya está registrado: Diego Armando Huamán Torres (EST-001). Se actualizó su última visita  (09_estudiante_reconocido.png) |
+| 2 | El padrón no se duplica | En caso que se intente registrar otra vez el mismo DNI | cuando agregarEstudiante() encuentra el documento | el sistema no inserta una segunda fila | Error: el documento 72345678 ya está registrado (Diego Armando Huamán Torres)  (log_pruebas_bd.txt, EST-DUP) |
+| 3 | Documento que pertenece a un docente | En caso que el documento exista pero sea de un docente | cuando buscarPorDocumento() devuelve un objeto Docente (polimorfismo: devuelve Persona) | el sistema informa que el documento es de un docente y no registra nada | Error: el documento 41256378 pertenece a un docente  (log_pruebas_bd.txt, BUS-DOC) |
+| 4 | Documento no registrado | En caso que el documento no exista | cuando pulsa Buscar | el sistema indica que puede completar la ficha para registrarlo | El documento … no está registrado. Complete la ficha para registrarlo |
 
-**Integrante responsable:** Cachi Tantaleán, Anderson Alexis
+### HU-09 (RF-46) — Ventana Estudiantes
 
----
+**Como asistente de admisión**, necesito buscar a un estudiante, modificar sus datos y eliminarlo si se registró por error, con la finalidad de mantener el padrón limpio sin tener que borrar todo el formulario.  
+Responsable: Chuquimango Verástegui, Jhocep Jhanpier
 
-## HU-09 — RF-23 · Sección «5. Matriculas» del programa
-
-**Como asistente de admisión**  
-**Necesito cotizar el precio final con todo el desglose a la vista y poder no concretar la matrícula**  
-**Con la finalidad de que el apoderado vea de dónde sale cada sol antes de decidir, y de no bloquear la vacante si se arrepiente.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Desglose completo del precio | En caso que la matrícula esté construida con su estudiante, tutor y ciclo | cuando se invoca calcularPrecioFinal() y luego verDetallePrecio() | el sistema muestra costo base, descuento de campaña, descuento del ciclo, subtotal, recargo y precio final | `Matricula` |
-| 2 | Recargo por fraccionamiento | En caso que la forma de pago sea FRACCIONADO | cuando se invoca calcularPorcentajeRecargo() | el sistema devuelve 4 % a 2 cuotas, 7 % a 3 y 10 % a 4, y lo suma al subtotal | `Matricula` |
-| 3 | Cuota mensual calculada | En caso que la matrícula sea fraccionada | cuando calcularPrecioFinal() divide el precio final entre el número de cuotas | el sistema muestra la cuota mensual junto con la cantidad de cuotas | `Matricula` |
-| 4 | Cotización que no se concreta | En caso que el apoderado no confirme la operación | cuando el operador responde que no al confirmar la matrícula | el sistema descarta la matrícula y la vacante sigue disponible | `AcademiaSanFernando` |
+| 1 | Búsqueda en la tabla | En caso que se escriba parte del apellido, nombre, código o DNI | cuando se escribe en el campo Buscar y se ejecuta la consulta con LIKE | la tabla muestra solo los estudiantes que coinciden | Se listan los estudiantes con "Rojas"  (14_estudiantes_buscar.png) |
+| 2 | Modificar un estudiante | En caso que cambie el teléfono o la carrera del estudiante | cuando lo selecciona, cambia los datos y pulsa Modificar | el sistema actualiza persona y estudiante y refresca la tabla | Se modificaron los datos de EST-011 - Andrea Belén Ñontol Céspedes  (10_estudiante_modificado.png) |
+| 3 | Eliminar con confirmación | En caso que el estudiante no tenga matrículas ni asistencias | cuando pulsa Eliminar y confirma el mensaje | el sistema borra al estudiante de la base de datos y lo quita de la tabla | ¿Eliminar al estudiante EST-011…? → Estudiante EST-011 eliminado.  (11_estudiante_eliminar_confirmar.png, 12_estudiante_eliminado.png) |
+| 4 | Estudiante con matrículas | En caso que el estudiante tenga matrículas | cuando eliminarEstudiante() cuenta sus matrículas | el sistema no lo elimina e indica qué hacer primero | Error: no se puede eliminar a EST-001 porque tiene 3 matrícula(s); primero anúlelas en Pagos y anulaciones  (13_estudiante_no_se_elimina.png) |
 
-**Integrante responsable:** Rodrigo Ortiz, Sumil Arturo
+### HU-10 (RF-17 · RF-21) — Ventana Estudiantes
 
----
+**Como asistente de admisión**, necesito ver el historial de ciclos de cada estudiante y saber si es nuevo o ya llevó otros ciclos con nosotros, con la finalidad de atender distinto a quien vuelve y de saber qué ya llevó antes de ofrecerle algo.  
+Responsable: Chuquimango Verástegui, Jhocep Jhanpier
 
-## HU-10 — RF-24 · Sección «5. Matriculas» del programa
-
-**Como asistente de admisión**  
-**Necesito registrar la matrícula indicando si es al contado o fraccionada, y que quede asociada al estudiante, al docente tutor y al ciclo**  
-**Con la finalidad de que la operación quede documentada y de que se actualicen solas las vacantes y la bonificación del tutor.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Matrícula registrada con sus tres efectos | En caso que el estudiante, el tutor y el ciclo existan y el ciclo tenga vacantes | cuando el operador confirma la matrícula | el sistema asigna el código correlativo, descuenta una vacante, agrega el ciclo al historial del estudiante y acumula el monto al tutor | `Matricula / Estudiante / Docente / Ciclo` |
-| 2 | Estudiante inexistente | En caso que el código no corresponda a ningún estudiante registrado | cuando buscarEstudiante() recorre la colección y devuelve null | el sistema informa el error y no inicia la matrícula | `AcademiaSanFernando` |
-| 3 | Número de cuotas no permitido | En caso que la forma de pago sea FRACCIONADO y las cuotas no sean 2, 3 ni 4 | cuando se invoca setNro_cuotas() | el sistema rechaza el valor, explica las opciones y vuelve a pedirlo | `Matricula` |
-| 4 | Código correlativo de la matrícula | En caso que ya existan cinco matrículas registradas | cuando se confirma la sexta y se invoca setCodigo() con el tamaño de la colección más uno | el sistema asigna MAT-6, sin repetir códigos | `Matricula / AcademiaSanFernando` |
+| 1 | Historial del estudiante | En caso que se seleccione un estudiante en la tabla | cuando cargarHistoriales() lee sus matrículas con un JOIN entre matricula y ciclo | el sistema muestra en el detalle todos los ciclos en los que se matriculó | Diego Armando Huamán Torres (EST-001) — RECURRENTE — 3 ciclo(s)  (06_estudiantes_historial.png) |
+| 2 | Estudiante recurrente | En caso que el estudiante tenga dos o más matrículas | cuando se invoca calcularTipoEstudiante() | el sistema lo clasifica como RECURRENTE | Historial de EST-001: 3 ciclos y tipo RECURRENTE  (log_pruebas_bd.txt, REP-HIS) |
+| 3 | Estudiante nuevo | En caso que el estudiante tenga una sola matrícula o ninguna | cuando se invoca calcularTipoEstudiante() | el sistema lo clasifica como NUEVO | Columna Tipo: NUEVO  (06_estudiantes_historial.png) |
+| 4 | Tipo actualizado al matricular | En caso que un estudiante nuevo se matricule en un segundo ciclo | cuando se confirma la matrícula | el mensaje de confirmación ya lo muestra como RECURRENTE | Estudiante: RECURRENTE (2 ciclo(s))  (20_matricula_registrada.png) |
 
-**Integrante responsable:** Rodrigo Ortiz, Sumil Arturo
+### HU-23 (RF-15) — Ventana Estudiantes (sección Datos del apoderado)
 
----
+**Como asistente de admisión**, necesito registrar los datos del apoderado de cada estudiante (documento, nombres, apellidos, parentesco, teléfono y correo) en una sección de la ficha del estudiante, con la finalidad de saber a quién llamar si el estudiante falta o tiene cuotas vencidas, y de no volver a escribir los datos del padre o la madre cuando matricula a otro hijo.  
+Responsable: Chuquimango Verástegui, Jhocep Jhanpier
 
-## HU-11 — RF-25 · Sección «5. Matriculas» del programa
-
-**Como coordinador de admisión de la academia**  
-**Necesito que el sistema impida matricular a alguien en un ciclo sin vacantes o en el que ya está matriculado**  
-**Con la finalidad de no comprometer más sitios de los que hay en el aula ni cobrar dos veces lo mismo.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Ciclo con vacantes | En caso que el estado del ciclo sea ABIERTO y queden cupos libres | cuando se invoca hayVacantes() | el sistema devuelve verdadero y la matrícula continúa su curso | `Ciclo` |
-| 2 | Ciclo sin vacantes | En caso que los matriculados igualen al número de vacantes | cuando hayVacantes() devuelve falso | el sistema avisa y cancela la matrícula sin pedir más datos | `Ciclo / AcademiaSanFernando` |
-| 3 | Cierre automático del ciclo | En caso que se matricule al último cupo disponible | cuando se invoca registrarMatriculado() | el sistema cambia el estado de ABIERTO a CERRADO sin que el operador lo indique | `Ciclo` |
-| 4 | Matrícula duplicada | En caso que el estudiante ya figure en ese ciclo | cuando se recorre su historial de matrículas antes de matricular | el sistema rechaza la operación e informa el duplicado | `Estudiante / AcademiaSanFernando` |
-
-**Integrante responsable:** Rodrigo Ortiz, Sumil Arturo
+| 1 | Estudiante registrado con su apoderado | En caso que el estudiante sea menor de edad y se llenen los datos del apoderado | cuando pulsa Registrar y agregarEstudiante() guarda primero al apoderado (persona y apoderado) y luego al estudiante con su apoderado_id, en una sola transacción | el sistema confirma el registro y muestra al apoderado con su parentesco y su teléfono | Apoderado: PADRE: Luis Alberto Ñontol Vargas (976554433)  (07_estudiante_registrado.png) |
+| 2 | Apoderado que ya está registrado (hermanos) | En caso que el apoderado ya esté a cargo de otro estudiante | cuando escribe su documento y pulsa Buscar en la sección del apoderado | el sistema llena sus datos, indica qué estudiantes tiene a cargo y al guardar lo reutiliza sin crear otra persona | Apoderado encontrado: MADRE: Marta Torres Gil · Ya es apoderado de: EST-001  (09b_apoderado_encontrado.png; log_pruebas_bd.txt, APO-HER) |
+| 3 | Datos del apoderado inválidos | En caso que no se elija el parentesco o el correo no tenga la forma nombre@dominio | cuando se invocan setParentesco() y setCorreo() de Apoderado | el sistema rechaza el dato y muestra el error con el prefijo "Apoderado" | Error: el correo del apoderado no es válido (ejemplo: nombre@gmail.com)  (log_pruebas_bd.txt, APO-PAR y APO-COR) |
+| 4 | El apoderado debe ser otra persona | En caso que el documento del apoderado sea el del mismo estudiante o el de un docente | cuando setApoderado() compara los documentos y guardarApoderado() revisa el tipo de persona | el sistema no registra al estudiante y deshace la transacción | Error: el documento del apoderado 41256378 ya pertenece a un docente; el apoderado debe ser otra persona  (log_pruebas_bd.txt, APO-MIS y APO-DOC) |
+| 5 | Aviso al apoderado por riesgo de deserción | En caso que la asistencia del estudiante baje de 70 % | cuando se registra su asistencia | el sistema muestra el contacto del apoderado para avisarle | Avise al apoderado — PADRE: Elvis Mendoza Ruiz (932556677)  (29_asistencia_registrada.png) |
+| 6 | Apoderado sin estudiantes a cargo | En caso que se elimine al único estudiante de un apoderado | cuando eliminarEstudiante() borra al estudiante | el apoderado también se borra; si tiene otro hijo registrado, se conserva | APO-ELI y APO-HUE correctos  (log_pruebas_bd.txt) |
 
 ---
 
-## HU-12 — RF-31 · Sección «6. Control de asistencia» del programa
+## Módulo 4 — Matrícula Y Pagos
 
-**Como auxiliar de aula**  
-**Necesito registrar la asistencia de cada estudiante a las sesiones de su ciclo, con su estado y una observación**  
-**Con la finalidad de llevar el control diario sin las hojas sueltas que se extravían.**
+*Clases Matricula, Cuota y Campana · FrmMatricula y FrmPagos (.java + .form) · MatriculaController · tablas matricula, cuota y campana*
 
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+### HU-11 (RF-22) — Ventana Matrícula
+
+**Como directora académica**, necesito configurar la campaña de descuento vigente y que el sistema aplique además el descuento propio de cada tipo de ciclo, con la finalidad de que todos los asesores cobren el mismo precio y nadie invente descuentos.  
+Responsable: Cachi Tantaleán, Anderson Alexis
+
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Asistencia registrada correctamente | En caso que el estudiante esté matriculado en el ciclo y la fecha no sea futura | cuando se completa el ingreso y se asigna el código correlativo | el sistema registra la asistencia y la incorpora al cálculo del porcentaje del estudiante | `Asistencia / Estudiante / Ciclo` |
-| 2 | Estudiante sin matrícula | En caso que el estudiante no tenga ninguna matrícula registrada | cuando se comprueba que su lista de matrículas está vacía | el sistema informa el problema y no pide más datos | `Estudiante / AcademiaSanFernando` |
-| 3 | Fecha futura | En caso que la fecha de la sesión sea posterior a la de hoy | cuando se invoca setFecha() | el sistema rechaza la fecha y la asistencia no se registra | `Asistencia` |
-| 4 | Registro duplicado de la misma sesión | En caso que ya exista la asistencia del mismo estudiante, en el mismo ciclo y en la misma fecha | cuando se recorre la colección antes de agregar | el sistema rechaza el registro para que la misma sesión no se cuente dos veces | `AcademiaSanFernando` |
+| 1 | Campaña registrada | En caso que la dirección indique una campaña con un porcentaje entre 0 y 25 | cuando pulsa Aplicar y se inserta en la tabla campana | el sistema la guarda como vigente (la última registrada) y la aplica desde ese momento | Campaña vigente: CYBER MATRÍCULA (12.0%)  (17_campana_aplicada.png) |
+| 2 | Descuento fuera de rango | En caso que el porcentaje sea negativo o mayor a 25 | cuando se invoca setDescuento() | el sistema rechaza la campaña | Error: el descuento de la campaña debe estar entre 0 y 25%  (log_pruebas_bd.txt, CAM-VAL) |
+| 3 | Descuento del ciclo regular virtual | En caso que el ciclo sea regular y VIRTUAL | cuando Matricula invoca ciclo.calcularDescuento() sin saber de qué tipo es el ciclo | el sistema aplica 8 % adicional, ejecutando la versión de CicloRegular (polimorfismo) | (-) Desc. del ciclo : S/ 78.40 [8.0%]  (18_cotizacion.png) |
+| 4 | Descuento del ciclo intensivo corto | En caso que el ciclo intensivo dure 4 semanas o menos | cuando Matricula invoca el mismo método | el sistema aplica 6 %, ejecutando la versión de CicloIntensivo | MAT-017: 450 - 45 - 27 = S/ 378.00  (log_pruebas_bd.txt) |
 
-**Integrante responsable:** Cachi Tantaleán, Anderson Alexis
+### HU-12 (RF-23) — Ventana Matrícula
 
----
+**Como asistente de admisión**, necesito cotizar el precio final con todo el desglose y el cronograma a la vista, sin registrar la matrícula, con la finalidad de que el apoderado vea de dónde sale cada sol antes de decidir.  
+Responsable: Rodrigo Ortiz, Sumil Arturo
 
-## HU-13 — RF-35 · Sección «Catalogo por categoria» del programa
-
-**Como coordinador de admisión de la academia**  
-**Necesito ver la oferta agrupada por categoría con las vacantes y el estado de cada ciclo**  
-**Con la finalidad de saber de un vistazo qué puedo ofrecer en cada rango de precio.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Agrupación por las tres categorías | En caso que existan ciclos de categoría básica, intermedia y premium | cuando se recorre el arreglo de categorías y, dentro, la colección de ciclos | el sistema imprime cada ciclo bajo el encabezado de la categoría que le corresponde | `Ciclo / AcademiaSanFernando` |
-| 2 | Reglas de clasificación visibles | En caso que se muestre el catálogo | cuando se imprime el encabezado de la sección | el sistema explica las reglas de categoría de ciclos regulares y de cursos intensivos | `AcademiaSanFernando` |
-| 3 | Vacantes y estado de cada ciclo | En caso que haya ciclos abiertos y cerrados | cuando se imprime cada línea del catálogo | el sistema indica los matriculados sobre las vacantes y el estado al final de la línea | `Ciclo` |
-| 4 | Categoría sin elementos | En caso que no haya ciclos de una categoría determinada | cuando se recorre esa categoría | el sistema imprime el encabezado sin elementos debajo, sin lanzar excepción | `AcademiaSanFernando` |
+| 1 | Desglose completo del precio | En caso que estén elegidos estudiante, tutor, ciclo y forma de pago | cuando pulsa Cotizar y se invoca calcularPrecioFinal() | el sistema muestra costo base, descuento de campaña, descuento del ciclo, subtotal, recargo y precio final | PRECIO FINAL S/ 838.88 · En 3 cuotas de S/ 279.63  (18_cotizacion.png) |
+| 2 | Recargo por fraccionamiento | En caso que la forma de pago sea FRACCIONADO | cuando calcularPorcentajeRecargo() evalúa el número de cuotas | el sistema aplica 4 % en 2 cuotas, 7 % en 3 y 10 % en 4 | MAT-001: 1450 + 10% de recargo = S/ 1595.00 en 4 cuotas  (log_pruebas_bd.txt, MAT-PRE) |
+| 3 | Cronograma de la cotización | En caso que se cotice en cuotas | cuando se genera el cronograma | la tabla muestra cada cuota con su monto y vencimiento mensual; la última ajusta los céntimos | Cuotas de S/ 279.63, 279.63 y 279.62  (18_cotizacion.png) |
+| 4 | Cotizar no registra | En caso que solo se cotice | cuando termina la cotización | no se inserta nada en la base de datos ni se ocupa la vacante | COTIZACIÓN: no se registró ninguna matrícula  (18_cotizacion.png) |
 
-**Integrante responsable:** Rojas Valdivia, Jhann Frank
+### HU-13 (RF-24) — Ventana Matrícula
 
----
+**Como asistente de admisión**, necesito registrar la matrícula al contado o en cuotas, asociada al estudiante, al docente tutor y al ciclo, con la finalidad de que la operación quede documentada y se actualicen solas las vacantes.  
+Responsable: Rodrigo Ortiz, Sumil Arturo
 
-## HU-14 — RF-36 · Sección «7. Listas y reportes» del programa
-
-**Como directora académica**  
-**Necesito los listados, el historial de matrículas, las estadísticas, el reporte financiero y el reporte de asistencia**  
-**Con la finalidad de saber cuánto entró realmente a la academia y qué estudiantes están en riesgo de dejarla.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Listado polimórfico de personas | En caso que haya estudiantes y docentes registrados en la colección de Persona | cuando se recorre la colección invocando p.verDatos() | el sistema ejecuta la versión de Estudiante o la de Docente según el objeto real: polimorfismo en tiempo de ejecución | `Persona / Estudiante / Docente` |
-| 2 | Estadísticas del periodo | En caso que haya matrículas de los dos tipos y de distintas categorías y formas de pago | cuando se acumulan los contadores en un solo recorrido | el sistema muestra el conteo por tipo, por categoría y por forma de pago, más la matrícula promedio | `Matricula / Ciclo / AcademiaSanFernando` |
-| 3 | Reporte financiero con la planilla | En caso que haya matrículas y docentes con horas y bonificación | cuando se acumulan los descuentos y los recargos, y se recorre a los docentes con downcasting | el sistema muestra el ingreso total, el pago de cada docente y el ingreso neto | `Matricula / Docente / AcademiaSanFernando` |
-| 4 | Reporte de asistencia con alerta | En caso que un estudiante tenga tres registros y haya asistido a uno | cuando se calcula su porcentaje y se compara con el umbral del 70 % | el sistema muestra 33 % y marca la línea con la alerta de riesgo de deserción | `Asistencia / Estudiante / AcademiaSanFernando` |
+| 1 | Confirmación previa | En caso que el asistente pulse Matricular | cuando el formulario muestra el precio final | el sistema pide confirmar antes de registrar | ¿Confirmar la matrícula de Brayan Alexis Gálvez Chilón en CIC-002 por S/ 838.88?  (19_confirmar_matricula.png) |
+| 2 | Matrícula con sus cuotas | En caso que se confirme | cuando agregarMatricula() inserta la matrícula y sus cuotas con executeBatch() en una sola transacción | el sistema genera el código, guarda las cuotas y descuenta la vacante | Matrícula MAT-021 registrada con 3 cuota(s). CIC-002 tiene ahora 116 vacante(s)  (20_matricula_registrada.png) |
+| 3 | Código correlativo | En caso que se registren varias matrículas | cuando se genera el código con el número más alto que existe | el sistema asigna MAT-001, MAT-002… sin repetir | MAT-001 a MAT-020; la siguiente es MAT-021  (log_pruebas_bd.txt) |
+| 4 | El precio queda fijado | En caso que después se registre otra campaña | cuando se consulta una matrícula antigua | conserva el nombre y el porcentaje de la campaña con que se hizo, porque la matrícula los copia al registrarse | MAT-001;…;SIN CAMPANA;0.0;1595.0 aunque la vigente es CAMPAÑA ESCOLAR  (log_pruebas_bd.txt, CSV-EXP) |
 
-**Integrante responsable:** Cachi Tantaleán, Anderson Alexis
+### HU-14 (RF-25) — Ventana Matrícula
 
----
+**Como coordinador de admisión de la academia**, necesito que el sistema impida matricular a alguien en un ciclo sin vacantes o en el que ya está matriculado, con la finalidad de no comprometer más sitios de los que hay en el aula ni cobrar dos veces lo mismo.  
+Responsable: Rodrigo Ortiz, Sumil Arturo
 
-## HU-15 — RF-39 · Sección «0. Recuperar / 8. Guardar» del programa
-
-**Como asistente de sistemas de la academia**  
-**Necesito guardar la información en archivos de texto y recuperarla al abrir el programa, además de exportar el historial de matrículas**  
-**Con la finalidad de que el trabajo del día no se pierda al cerrar la aplicación.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Escritura de las cuatro colecciones | En caso que haya ciclos, personas, matrículas y asistencias en memoria | cuando se invoca guardarTodo(), que usa BufferedWriter sobre FileWriter en modo sobrescritura | el sistema crea la carpeta datos si no existe, genera los cuatro archivos y confirma la cantidad guardada en cada uno | `ArchivoUtil / AcademiaSanFernando` |
-| 2 | Lectura de un archivo inexistente | En caso que se solicite leer un archivo que todavía no fue creado | cuando leerLineas() consulta existeArchivo() antes de abrir el flujo | el sistema muestra un aviso y devuelve una lista vacía, sin lanzar FileNotFoundException | `ArchivoUtil` |
-| 3 | Recuperación con las relaciones reconstruidas | En caso que los cuatro archivos tengan contenido válido | cuando se invocan los métodos de carga en el orden ciclos, personas, matrículas y asistencias | el sistema recupera los objetos con sus vacantes ocupadas, el historial del estudiante y el acumulado del docente | `AcademiaSanFernando / ArchivoUtil` |
-| 4 | Línea corrupta omitida | En caso que una línea del archivo tenga menos campos de los esperados o una referencia rota | cuando el método de carga comprueba la longitud del arreglo y captura la excepción por línea | el sistema omite esa línea con un aviso y continúa con las demás | `AcademiaSanFernando` |
+| 1 | Matrícula duplicada | En caso que el estudiante ya esté matriculado en ese ciclo | cuando agregarMatricula() llama a existeMatricula() | el sistema rechaza la matrícula | Brayan Alexis Gálvez Chilón ya está matriculado en CIC-002  (21_matricula_duplicada.png) |
+| 2 | Ciclo sin vacantes | En caso que el ciclo esté lleno | cuando se compara matriculados con vacantes | el sistema no matricula e indica que el ciclo está CERRADO | Sin vacantes, el ciclo INT-003 ya está CERRADO (10/10)  (22_sin_vacantes.png) |
+| 3 | El ciclo se cierra solo | En caso que se ocupe la última vacante | cuando setMatriculados() recalcula el estado | el ciclo pasa de ABIERTO a CERRADO | INT-003 con 10/10 matriculados queda CERRADO  (log_pruebas_bd.txt, MAT-LLE) |
+| 4 | Respaldo en la base de datos | En caso que se intente insertar el mismo par estudiante–ciclo en MySQL | cuando se ejecuta el INSERT | MySQL lo rechaza por la restricción UNIQUE (estudiante_id, ciclo_id) | La base rechaza el duplicado  (log_pruebas_bd.txt, UQ-MAT) |
 
-**Integrante responsable:** Chuquimango Verástegui, Jhocep Jhanpier
+### HU-15 (RF-27) — Ventana Pagos y anulaciones
 
----
+**Como asistente de admisión**, necesito ver el cronograma de cuotas de cada matrícula y registrar el pago de cada una, con la finalidad de saber cuánto pagó cada estudiante, cuánto le falta y qué cuotas están vencidas.  
+Responsable: Rodrigo Ortiz, Sumil Arturo
 
-## HU-16 — RF-21 · Ventana Estudiantes de la interfaz gráfica
-
-**Como asistente de admisión**  
-**Necesito saber si el estudiante es nuevo o ya llevó otros ciclos con nosotros**  
-**Con la finalidad de atender distinto a quien vuelve y medir cuántos estudiantes repiten con la academia.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Estudiante nuevo | En caso que el estudiante tenga una sola matrícula o ninguna | cuando se invoca calcularTipoEstudiante() | el sistema lo clasifica como NUEVO y así aparece en la columna Tipo de la tabla | `Estudiante` |
-| 2 | Estudiante recurrente | En caso que el estudiante se matricule en un segundo ciclo | cuando la matrícula agrega el ciclo a su historial y se vuelve a consultar su tipo | el sistema lo clasifica como RECURRENTE | `Estudiante / FrmMatricula` |
-| 3 | Conteo en el tablero | En caso que haya estudiantes de los dos tipos | cuando se abre el tablero del periodo | el sistema muestra cuántos son nuevos y cuántos recurrentes | `FrmTablero / Estudiante` |
-| 4 | Vuelve a ser nuevo al anular | En caso que se anule la única matrícula adicional del estudiante | cuando quitarMatricula() saca el ciclo de su historial | el sistema vuelve a clasificarlo según los ciclos que realmente le quedan | `Estudiante / MatriculaController` |
+| 1 | Cronograma con su estado | En caso que se elija una matrícula | cuando se leen sus cuotas de la tabla cuota | la tabla muestra cada cuota como PAGADA, PENDIENTE o VENCIDA, y el saldo | Cronograma y saldo de MAT-006  (23_pagos_cronograma.png) |
+| 2 | Pago de una cuota | En caso que la cuota esté pendiente | cuando la selecciona y pulsa Pagar; se hace el UPDATE con la fecha de pago | el sistema la marca como pagada y muestra el nuevo saldo | Cuota 3 de MAT-006 pagada. Saldo pendiente: S/ 220.99  (24_pago_registrado.png) |
+| 3 | Cuota ya pagada | En caso que se intente pagar otra vez la misma cuota | cuando registrarPagoCuota() encuentra que ya está pagada | el sistema rechaza el pago e indica la fecha | Error: la cuota 3 ya fue pagada el 2026-11-24  (25_pago_duplicado.png) |
+| 4 | Cuota inexistente | En caso que la matrícula no tenga esa cuota | cuando buscarCuota() devuelve null | el sistema rechaza el pago | Error: la matrícula MAT-002 no tiene la cuota 5  (log_pruebas_bd.txt, PAG-NOE) |
 
-**Integrante responsable:** Chuquimango Verástegui, Jhocep Jhanpier
+### HU-16 (RF-28) — Ventana Pagos y anulaciones
 
----
+**Como coordinador de admisión de la academia**, necesito anular una matrícula hecha por error y que la vacante vuelva al ciclo, con la finalidad de no perder cupos ni dejar cuotas por cobrar de una matrícula que no va.  
+Responsable: Rodrigo Ortiz, Sumil Arturo
 
-## HU-17 — RF-27 · Ventanas Matrícula y Pagos de la interfaz gráfica
-
-**Como asistente de admisión**  
-**Necesito que cada matrícula tenga su cronograma de cuotas y registrar el pago de cada una**  
-**Con la finalidad de saber cuánto pagó cada estudiante, cuánto le falta y qué cuotas están vencidas.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Cronograma creado por la matrícula | En caso que la matrícula sea fraccionada en 3 cuotas | cuando calcularPrecioFinal() invoca generarCronograma(), que crea las cuotas con new dentro de la matrícula (composición) | el sistema genera 3 cuotas mensuales y la última absorbe el redondeo, de modo que suman exactamente el precio final | `Matricula / Cuota` |
-| 2 | Pago de una cuota | En caso que la cuota esté pendiente o vencida | cuando se elige en la tabla y se invoca registrarPagoCuota(numero) | el sistema la marca PAGADA con la fecha de hoy y recalcula el saldo | `Matricula / Cuota / FrmPagos` |
-| 3 | Pago duplicado | En caso que la cuota ya esté pagada | cuando registrarPago() encuentra pagada en verdadero | el sistema rechaza el segundo pago | `Cuota` |
-| 4 | Cuota vencida | En caso que una cuota pasó su fecha de vencimiento sin pagarse | cuando se consulta getEstado() | el sistema la muestra como VENCIDA | `Cuota` |
-
-**Integrante responsable:** Rodrigo Ortiz, Sumil Arturo
+| 1 | Matrícula con pagos | En caso que la matrícula ya tenga cuotas pagadas | cuando eliminarMatricula() cuenta las cuotas pagadas | el sistema rechaza la anulación | Error: no se puede anular MAT-006 porque ya tiene 3 cuota(s) pagada(s)  (26_anular_con_pagos.png) |
+| 2 | Confirmación | En caso que la matrícula no tenga pagos | cuando pulsa Anular | el sistema pide confirmar e informa qué pasará con la vacante y las cuotas | ¿Anular la matrícula MAT-021…? La vacante vuelve a CIC-002 y sus 3 cuota(s) se eliminan  (27_confirmar_anulacion.png) |
+| 3 | Las cuotas se borran con la matrícula | En caso que se confirme | cuando se borra la matrícula y MySQL aplica ON DELETE CASCADE en cuota (composición) | el sistema borra la matrícula y sus cuotas | Anular MAT-021 sin pagos: sus 3 cuotas se borran en cascada (37 -> 34)  (log_pruebas_bd.txt, ANU-OK) |
+| 4 | La vacante vuelve | En caso que la anulación termine bien | cuando se refrescan las ventanas | el ciclo recupera la vacante | Matrícula MAT-021 anulada. CIC-002 tiene ahora 117 vacante(s) libre(s)  (28_anulacion_ok.png) |
 
 ---
 
-## HU-18 — RF-28 · Ventana Pagos y anulaciones de la interfaz gráfica
+## Módulo 5 — Control De Asistencia
 
-**Como coordinador de admisión de la academia**  
-**Necesito anular una matrícula hecha por error y que la vacante vuelva al ciclo**  
-**Con la finalidad de no perder cupos ni dejar cuotas por cobrar de una matrícula que no va.**
+*Clase Asistencia · FrmAsistencia (.java + .form) · AsistenciaController · tabla asistencia*
 
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+### HU-17 (RF-31) — Ventana Asistencia
+
+**Como auxiliar de aula**, necesito registrar la asistencia de cada estudiante a las sesiones de su ciclo, con su estado y una observación, con la finalidad de llevar el control diario sin las hojas sueltas que se extravían.  
+Responsable: Cachi Tantaleán, Anderson Alexis
+
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Anulación válida | En caso que la matrícula exista y no tenga ninguna cuota pagada | cuando se confirma la anulación y se invoca eliminarMatricula(codigo) | el sistema la retira, devuelve la vacante con liberarVacante() y reabre el ciclo si estaba CERRADO | `MatriculaController / Ciclo` |
-| 2 | Las cuotas desaparecen con la matrícula | En caso que la matrícula anulada tenga cuotas | cuando la matrícula sale de la colección | el sistema ya no muestra sus cuotas porque son parte de ella (composición) y el tutor descuenta esa matrícula | `Matricula / Cuota / Docente` |
-| 3 | Matrícula con pagos | En caso que la matrícula ya tenga una cuota pagada | cuando contarCuotasPagadas() es mayor que cero | el sistema rechaza la anulación | `MatriculaController` |
-| 4 | Código que no se repite | En caso que después de anular se registre otra matrícula | cuando generarCodigo() toma el número más alto que existe | el sistema asigna un código nuevo sin repetir uno que ya está en uso | `MatriculaController` |
+| 1 | Registro y alerta de riesgo | En caso que el estudiante esté matriculado en el ciclo | cuando pulsa Registrar asistencia | el sistema guarda el registro y muestra el porcentaje; bajo 70 % avisa riesgo de deserción | Asistencia ASI-0067 registrada… Asistencia en INT-001: 41% (RIESGO DE DESERCIÓN)  (29_asistencia_registrada.png) |
+| 2 | Asistencia repetida | En caso que ya exista el registro de ese día | cuando existeRegistro() lo encuentra | el sistema no lo registra otra vez | Error: ya se registró la asistencia de EST-007 en INT-001 el 2026-11-24  (30_asistencia_duplicada.png) |
+| 3 | Estudiante no matriculado | En caso que el estudiante no esté matriculado en ese ciclo | cuando agregarAsistencia() lo comprueba | el sistema rechaza el registro | Error: EST-009 no está matriculado en INT-001  (log_pruebas_bd.txt, ASI-NOM) |
+| 4 | Fecha futura | En caso que la fecha de la sesión sea posterior a hoy | cuando se invoca setFecha() | el sistema rechaza la fecha | Error: no se puede registrar la asistencia de una fecha futura  (log_pruebas_bd.txt, ASI-FUT) |
 
-**Integrante responsable:** Rodrigo Ortiz, Sumil Arturo
+### HU-18 (RF-36 · RF-50) — Ventana Asistencia
 
----
+**Como directora académica**, necesito el porcentaje de asistencia de cada estudiante por ciclo y poder corregir un registro equivocado, con la finalidad de saber a tiempo qué estudiantes están en riesgo de dejar la academia.  
+Responsable: Cachi Tantaleán, Anderson Alexis
 
-## HU-19 — RF-37 · Ventana Tablero del periodo de la interfaz gráfica
-
-**Como directora académica**  
-**Necesito ver en una sola pantalla cuántos matriculados hay, cuánto se cobró y qué tan llenos están los ciclos**  
-**Con la finalidad de decidir a tiempo si abro otro ciclo o refuerzo la campaña.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Indicadores del periodo | En caso que haya matrículas registradas | cuando se abre el tablero | el sistema muestra matrículas, ingreso total, recaudado, por cobrar, ocupación, planilla, resultado neto y estudiantes en riesgo | `FrmTablero / MatriculaController / PersonaController` |
-| 2 | Actualización | En caso que se registre o anule una matrícula | cuando la ventana que hizo el cambio invoca refrescarTodo() | el sistema vuelve a calcular los indicadores sin cerrar el tablero | `VentanaPrincipal / FrmTablero` |
-| 3 | Recaudado y por cobrar | En caso que haya cuotas pagadas y pendientes | cuando se suman los montos de las cuotas de cada matrícula | el sistema separa lo cobrado de lo que falta cobrar | `MatriculaController / Matricula` |
-| 4 | Estudiantes en riesgo | En caso que algún estudiante tenga menos de 70% de asistencia | cuando calcularPorcentaje(estudiante) devuelve menos de 70 | el sistema los cuenta en el indicador de riesgo de deserción | `AsistenciaController` |
-
-**Integrante responsable:** Cachi Tantaleán, Anderson Alexis
+| 1 | Reporte por estudiante y ciclo | En caso que haya asistencias registradas | cuando se ejecuta la consulta con GROUP BY | la tabla muestra asistió, sesiones, porcentaje y alerta | Reporte de asistencia  (31_reporte_asistencia.png) |
+| 2 | Porcentaje con tardanzas y justificadas | En caso que el estudiante tenga tardanzas o faltas justificadas | cuando calcularPorcentaje() cuenta las sesiones distintas de AUSENTE | el sistema las considera como asistencia | porcentaje = 44%  (log_pruebas_bd.txt, ASI-POR) |
+| 3 | Conteo de estudiantes en riesgo | En caso que algún estudiante tenga menos de 70 % | cuando se invoca contarEnRiesgo() | el tablero muestra cuántos estudiantes están en riesgo | contarEnRiesgo() = 1  ·  En riesgo: 1 estud.  (32_reportes_graficos.png) |
+| 4 | Eliminar un registro equivocado | En caso que se haya registrado mal una asistencia | cuando la selecciona, pulsa Eliminar registro seleccionado y confirma | el sistema la borra de la base de datos | Eliminar la asistencia ASI-0048: 66 -> 65 registros  (log_pruebas_bd.txt, ASI-ELI) |
 
 ---
 
-## HU-20 — RF-40 · Ventana principal de la interfaz gráfica
+## Módulo 6 — Reportes, Persistencia E Interfaz
 
-**Como asistente de sistemas de la academia**  
-**Necesito que al abrir el programa se recuperen solos los datos guardados**  
-**Con la finalidad de que nadie empiece el día con el sistema vacío por olvidarse de cargar los archivos.**
+*VentanaPrincipal y FrmReportes (.java + .form), Conexion, ReporteCSV e interfaz Registrable*
 
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+### HU-19 (RF-37 · RF-49) — Ventana Reportes y gráficos
+
+**Como directora académica**, necesito ver en una sola pantalla los indicadores del periodo y gráficos de matrículas, ingresos y forma de pago, con la finalidad de decidir a tiempo si abro otro ciclo o refuerzo la campaña.  
+Responsable: Cachi Tantaleán, Anderson Alexis
+
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Carga sin preguntar | En caso que existan los archivos de datos | cuando el constructor de VentanaPrincipal invoca cargarAlIniciar() | el sistema recupera ciclos, personas, matrículas, cuotas y asistencias sin pedirlo, y lo muestra en la barra de estado | `VentanaPrincipal / AcademiaSanFernando` |
-| 2 | Primera ejecución | En caso que no exista ningún archivo de datos | cuando cargarAlIniciar() no encuentra ciclos.txt ni personas.txt | el sistema arranca sin error y ofrece cargar los datos de prueba | `VentanaPrincipal` |
-| 3 | Colecciones vacías | En caso que se responda que no a los datos de prueba | cuando el sistema termina de iniciar | el sistema queda listo con las colecciones vacías | `VentanaPrincipal` |
-| 4 | Los cambios persisten | En caso que se guarde, se cierre y se vuelva a abrir | cuando se recuperan los archivos, incluido cuotas.txt | el sistema muestra las mismas matrículas y los mismos pagos que antes de cerrar | `VentanaPrincipal / AcademiaSanFernando` |
+| 1 | Indicadores del periodo | En caso que haya matrículas registradas | cuando se abre Reportes y gráficos | el sistema muestra matrículas, ingreso total, recaudado, por cobrar, ocupación, planilla, resultado neto y estudiantes en riesgo | 20 matrículas · S/ 18885.32 · Recaudado S/ 15985.01  (32_reportes_graficos.png) |
+| 2 | Gráficos de barras por ciclo | En caso que existan ciclos con o sin matrículas | cuando reportePorCiclo() ejecuta LEFT JOIN y GROUP BY | el sistema dibuja matrículas y vacantes por ciclo, e ingresos por ciclo (BarChart) | Matrículas y vacantes por ciclo · Ingresos por ciclo  (32_reportes_graficos.png) |
+| 3 | Gráfico circular | En caso que haya matrículas al contado y fraccionadas | cuando contarPorFormaPago() cuenta cada forma | el sistema dibuja el PieChart de forma de pago | Contado (11) · Fraccionado (9)  (32_reportes_graficos.png) |
+| 4 | Las cuentas cuadran | En caso que haya cuotas pagadas y pendientes | cuando se suman los montos | el ingreso total es igual a lo recaudado más lo que falta cobrar | Ingreso total = recaudado + por cobrar  (log_pruebas_bd.txt, REP-SUM) |
 
-**Integrante responsable:** Rojas Valdivia, Jhann Frank
+### HU-20 (RF-40 · RF-42) — Base de datos MySQL
 
----
+**Como asistente de sistemas de la academia**, necesito que toda la información se guarde en una base de datos MySQL y se recupere sola al abrir el programa, con la finalidad de que el trabajo del día no se pierda al cerrar la aplicación y varios equipos vean los mismos datos.  
+Responsable: Chuquimango Verástegui, Jhocep Jhanpier
 
-## HU-21 — RF-41 · Menú Archivo de la interfaz gráfica
-
-**Como asistente de sistemas de la academia**  
-**Necesito sacar una copia de respaldo de los datos con la fecha y la hora en el nombre**  
-**Con la finalidad de recuperar la información si un archivo se daña o se borra por error.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Nombre con fecha y hora | En caso que se solicite el respaldo | cuando crearRespaldo() arma el nombre con LocalDateTime y DateTimeFormatter | el sistema crea la carpeta datos/respaldo_aaaa-mm-dd_hh-mm-ss, que no pisa respaldos anteriores | `ArchivoUtil / VentanaPrincipal` |
-| 2 | Contenido íntegro | En caso que haya datos en memoria | cuando se guardan los archivos y luego se copian con leerLineas() y guardarLineas() | el sistema copia los cinco archivos .txt con la misma cantidad de registros | `ArchivoUtil` |
-| 3 | Sin nada que respaldar | En caso que la carpeta de datos no exista | cuando listFiles() devuelve null | el sistema avisa que no hay nada que respaldar y no falla | `ArchivoUtil` |
-| 4 | Guardar con interfaz | En caso que se guarden listas de clases distintas | cuando guardarRegistros() recibe una lista de Registrable | el sistema le pide convertirALinea() a cada objeto sin saber de qué clase es (polimorfismo por interfaz) | `ArchivoUtil / Registrable` |
+| 1 | Guardado inmediato | En caso que se registre, modifique o elimine cualquier dato | cuando el controlador ejecuta el INSERT, UPDATE o DELETE con PreparedStatement | el cambio queda en MySQL sin un paso de "guardar" | Al salir: "Todos los cambios ya están guardados en la base de datos"  (35_salir.png) |
+| 2 | Datos al iniciar | En caso que la base de datos tenga información | cuando se abre el programa y la ventana principal consulta los totales | el sistema muestra los datos guardados sin cargar archivos | Inicio: 10 estudiantes, 4 docentes, 5 ciclos, 20 matrículas  (01_inicio.png) |
+| 3 | MySQL apagado | En caso que XAMPP no tenga MySQL iniciado | cuando probarConexion() no logra conectar | el sistema muestra los pasos para solucionarlo en lugar de cerrarse con un error | No se pudo conectar a la base de datos academia_san_fernando. 1. Abra XAMPP y presione Start en MySQL…  (34_sin_conexion.png) |
+| 4 | Scripts y respaldo | En caso que se instale el sistema en otro equipo | cuando se importan los scripts 01 y 02 o el backup en phpMyAdmin | la base queda creada con sus 11 tablas y los datos de prueba | 11 tablas · 10 estudiantes · 7 apoderados · 20 matrículas · 66 asistencias  (log_pruebas_bd.txt) |
 
-**Integrante responsable:** Chuquimango Verástegui, Jhocep Jhanpier
+### HU-21 (RF-39) — Menú Archivo / Reportes
 
----
+**Como asistente de sistemas de la academia**, necesito exportar el historial de matrículas a un archivo CSV que se abra en Excel, con la finalidad de entregar el reporte a la dirección o trabajarlo fuera del sistema.  
+Responsable: Chuquimango Verástegui, Jhocep Jhanpier
 
-## HU-22 — RF-43 · Interfaz gráfica (Swing)
-
-**Como asistente de admisión**  
-**Necesito trabajar con ventanas, menús y botones en lugar de responder preguntas en la consola**  
-**Con la finalidad de atender más rápido, con el apoderado delante, y equivocarme menos.**
-
-| # | Criterio | Contexto | Evento | Resultado esperado | Clase |
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
 |---|---|---|---|---|---|
-| 1 | Navegación por menú | En caso que se abra el programa | cuando se elige una opción de la barra de menú | el sistema abre la ventana interna dentro del escritorio, como en la clase 12 (escritorio.add y show) | `VentanaPrincipal` |
-| 2 | Mismas operaciones que la consola | En caso que se recorran las ventanas | cuando se usan Ciclos, Estudiantes, Docentes, Matrícula, Pagos, Asistencia y Tablero | el sistema ofrece las quince operaciones de la consola más las siete nuevas | `Frm* / FormularioBase` |
-| 3 | Validación en pantalla | En caso que se ingresen datos inválidos | cuando la ventana llama a los set y recoge los mensajes que imprimen | el sistema muestra todos los errores en un solo mensaje, la ventana no se cierra y los datos ingresados se conservan | `FormularioBase / Ciclo` |
-| 4 | Confirmación antes de operaciones importantes | En caso que se vaya a matricular, anular o salir | cuando se pulsa el botón | el sistema pide confirmación y, al salir, pregunta si se guardan los cambios | `FrmMatricula / FrmPagos / VentanaPrincipal` |
+| 1 | Exportar matrículas | En caso que haya matrículas registradas | cuando se elige Archivo > Exportar matrículas a CSV o el botón Exportar CSV y se elige dónde guardar | el sistema escribe el encabezado y una línea por matrícula | 20 líneas + encabezado  (log_pruebas_bd.txt, CSV-EXP) |
+| 2 | Tildes en Excel | En caso que los nombres tengan tildes o ñ | cuando se escribe el archivo con UTF-8 y BOM | Excel muestra bien Huamán, Ñontol o Gálvez | MAT-001;2026-04-06;EST-001;Huamán Torres, Diego Armando;…  (log_pruebas_bd.txt) |
+| 3 | Polimorfismo por interfaz | En caso que se exporte una lista de otra clase | cuando ReporteCSV recibe una lista de Registrable y pide convertirALinea() a cada objeto | el mismo método sirve para matrículas, estudiantes o ciclos | ReporteCSV exporta también una lista de Estudiante: 10 líneas  (log_pruebas_bd.txt, CSV-POL) |
+| 4 | Cancelar | En caso que el usuario cierre la ventana de guardar | cuando showSaveDialog() devuelve null | el sistema no escribe nada y no muestra error | No se crea ningún archivo |
 
-**Integrante responsable:** Rojas Valdivia, Jhann Frank
+### HU-22 (RF-43) — Interfaz gráfica (formularios NetBeans)
+
+**Como asistente de admisión**, necesito trabajar con ventanas, menús, tablas y botones en lugar de responder preguntas en la consola, con la finalidad de atender más rápido, con el apoderado delante, y equivocarme menos.  
+Responsable: Rojas Valdivia, Jhann Frank
+
+| # | Criterio | Contexto | Evento | Resultado esperado | Evidencia |
+|---|---|---|---|---|---|
+| 1 | Navegación por menú y ventanas internas | En caso que se abra el programa | cuando se elige una opción del menú o un botón de Inicio | el sistema abre el módulo como ventana interna (JInternalFrame) dentro del JDesktopPane | Archivo · Datos básicos · Procesos · Reportes · Ayuda  (01_inicio.png) |
+| 2 | Formularios diseñados con el diseñador de NetBeans | En caso que se quiera cambiar el diseño de una ventana | cuando se abre el Frm*.java en la pestaña Design y se arrastran componentes desde la paleta | NetBeans regenera initComponents() desde el .form; la lógica no cambia: cada botón llama a su método desde btnXxxActionPerformed | Capturas 01 a 35 |
+| 3 | Confirmación antes de operaciones importantes | En caso que se vaya a matricular, anular, eliminar o salir | cuando se pulsa el botón | el sistema pide confirmación con JOptionPane | ¿Desea salir del sistema?  (19, 27, 11 y 35_salir.png) |
+| 4 | Ayuda e identificación | En caso que se elija Ayuda > Acerca de | cuando se ejecuta acercaDe() | el sistema muestra el curso, la tecnología y los integrantes | Java 21 + Swing (formularios de NetBeans) + JavaFX (gráficos) + MySQL con JDBC  (33_acerca_de.png) |
 
 ---
-## Trazabilidad
 
-| Historia | Requerimiento | Sección del programa | Rol | Integrante responsable |
-|---|---|---|---|---|
-| HU-01 | RF-01 | 1. Registro de ciclos y cursos | Coordinador de admisión de la academia | Rojas Valdivia, Jhann Frank |
-| HU-02 | RF-02 | 1. Registro de ciclos y cursos | Coordinador de admisión de la academia | Rojas Valdivia, Jhann Frank |
-| HU-03 | RF-03 | 1. Registro de ciclos y cursos | Directora académica | Cachi Tantaleán, Anderson Alexis |
-| HU-04 | RF-09 | 2. Registro de docentes | Directora académica | Rojas Valdivia, Jhann Frank |
-| HU-05 | RF-15 | 3. Registro de estudiantes | Asistente de admisión | Chuquimango Verástegui, Jhocep Jhanpier |
-| HU-06 | RF-16 | 3. Registro de estudiantes | Asistente de admisión | Chuquimango Verástegui, Jhocep Jhanpier |
-| HU-07 | RF-17 | 5. Matriculas | Asistente de admisión | Chuquimango Verástegui, Jhocep Jhanpier |
-| HU-08 | RF-22 | 4. Campana de descuento | Directora académica | Cachi Tantaleán, Anderson Alexis |
-| HU-09 | RF-23 | 5. Matriculas | Asistente de admisión | Rodrigo Ortiz, Sumil Arturo |
-| HU-10 | RF-24 | 5. Matriculas | Asistente de admisión | Rodrigo Ortiz, Sumil Arturo |
-| HU-11 | RF-25 | 5. Matriculas | Coordinador de admisión de la academia | Rodrigo Ortiz, Sumil Arturo |
-| HU-12 | RF-31 | 6. Control de asistencia | Auxiliar de aula | Cachi Tantaleán, Anderson Alexis |
-| HU-13 | RF-35 | Catalogo por categoria | Coordinador de admisión de la academia | Rojas Valdivia, Jhann Frank |
-| HU-14 | RF-36 | 7. Listas y reportes | Directora académica | Cachi Tantaleán, Anderson Alexis |
-| HU-15 | RF-39 | 0. Recuperar / 8. Guardar | Asistente de sistemas de la academia | Chuquimango Verástegui, Jhocep Jhanpier |
-| HU-16 | RF-21 | Ventana Estudiantes | Asistente de admisión | Chuquimango Verástegui, Jhocep Jhanpier |
-| HU-17 | RF-27 | Ventanas Matrícula y Pagos | Asistente de admisión | Rodrigo Ortiz, Sumil Arturo |
-| HU-18 | RF-28 | Ventana Pagos y anulaciones | Coordinador de admisión de la academia | Rodrigo Ortiz, Sumil Arturo |
-| HU-19 | RF-37 | Ventana Tablero del periodo | Directora académica | Cachi Tantaleán, Anderson Alexis |
-| HU-20 | RF-40 | Ventana principal | Asistente de sistemas de la academia | Rojas Valdivia, Jhann Frank |
-| HU-21 | RF-41 | Menú Archivo | Asistente de sistemas de la academia | Chuquimango Verástegui, Jhocep Jhanpier |
-| HU-22 | RF-43 | Interfaz gráfica (Swing) | Asistente de admisión | Rojas Valdivia, Jhann Frank |
+## Reparto de historias
 
-Los veintitrés requerimientos restantes, con sus criterios de aceptación, se encuentran en `docs/requerimientos-funcionales.md`.
+| Integrante | Usuario de GitHub | Historias | Clases y vistas a su cargo |
+|---|---|---|---|
+| Cachi Tantaleán Anderson Alexis | Anderson-Cachi | HU-03, HU-11, HU-17, HU-18, HU-19 | CicloRegular.java, CicloIntensivo.java, Asistencia.java, Campana.java, AsistenciaController.java, FrmAsistencia (.java y .form), FrmReportes (.java y .form) |
+| Chuquimango Verástegui Jhocep Jhanpier | JhocepGab | HU-07, HU-08, HU-09, HU-10, HU-20, HU-21, HU-23 | Persona.java, Estudiante.java, Apoderado.java, Registrable.java, PersonaController.java, Conexion.java, ReporteCSV.java, FrmEstudiantes (.java y .form), sql/ |
+| Rodrigo Ortiz Sumil Arturo | init57 | HU-12, HU-13, HU-14, HU-15, HU-16 | Matricula.java, Cuota.java, MatriculaController.java, FrmMatricula (.java y .form), FrmPagos (.java y .form) |
+| Rojas Valdivia Jhann Frank | Jhann-999 | HU-01, HU-02, HU-04, HU-05, HU-06, HU-22 | Ciclo.java, Docente.java, CicloController.java, FrmCiclos (.java y .form), FrmDocentes (.java y .form), VentanaPrincipal (.java y .form), FormularioBase.java |
+
+Referencia: Cohn, M. (2004). *User stories applied: For agile software development*. Addison-Wesley.

@@ -1,11 +1,17 @@
 package academia;
 
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 /**
- * Controlador del registro de asistencia. Concentra el alta, la busqueda, el
- * listado y el calculo del porcentaje de asistencia de cada estudiante.
+ * Controlador del registro de asistencia: registrar, eliminar, listar y
+ * calcular el porcentaje de asistencia de cada estudiante en la base de datos.
  *
  * @author Cachi Tantalean, Anderson Alexis
  * @author Chuquimango Verastegui, Jhocep Jhanpier
@@ -13,227 +19,228 @@ import java.util.ArrayList;
  * @author Rojas Valdivia, Jhann Frank
  */
 public class AsistenciaController {
+    private PersonaController personas = new PersonaController();
+    private CicloController ciclos = new CicloController();
 
-    ArrayList<Asistencia> lista = new ArrayList();
+    // Cuenta como asistencia todo lo que no sea AUSENTE (igual que Asistencia.cuentaComoAsistio)
+    private static final String ASISTIO = "SUM(CASE WHEN a.estado <> 'AUSENTE' THEN 1 ELSE 0 END)";
 
     /**
-     * Agrega un registro de asistencia comprobando que no exista ya uno del
-     * mismo estudiante, en el mismo ciclo y en la misma fecha.
+     * Registra una asistencia. El estudiante debe estar matriculado en el
+     * ciclo y no puede tener ya un registro en la misma fecha.
      */
-    public boolean agregarAsistencia(Asistencia nueva_asistencia) {
-        if (nueva_asistencia == null) {
-            System.out.println("Error: no hay ninguna asistencia que agregar");
+    public boolean agregarAsistencia(Asistencia nueva) {
+        if (nueva == null || nueva.getEstudiante() == null || nueva.getCiclo() == null
+                || nueva.getFecha() == null || nueva.getEstado() == null) {
+            System.out.println("Error: la asistencia está incompleta");
             return false;
         }
-        if (nueva_asistencia.getEstudiante() == null || nueva_asistencia.getCiclo() == null
-                || nueva_asistencia.getFecha() == null) {
-            System.out.println("Error: la asistencia esta incompleta");
+        String estudiante = nueva.getEstudiante().getCodigo();
+        String ciclo = nueva.getCiclo().getCodigo();
+        if (!new MatriculaController().existeMatricula(estudiante, ciclo)) {
+            System.out.println("Error: " + estudiante + " no está matriculado en " + ciclo);
             return false;
         }
-        if (this.existeRegistro(nueva_asistencia.getEstudiante(), nueva_asistencia.getCiclo(),
-                nueva_asistencia.getFecha())) {
-            System.out.println("Error: ya se registro la asistencia de "
-                    + nueva_asistencia.getEstudiante().getCodigo() + " en "
-                    + nueva_asistencia.getCiclo().getCodigo() + " el "
-                    + nueva_asistencia.getFecha());
+        if (this.existeRegistro(estudiante, ciclo, nueva.getFecha())) {
+            System.out.println("Error: ya se registró la asistencia de " + estudiante + " en "
+                    + ciclo + " el " + nueva.getFecha());
             return false;
         }
-        nueva_asistencia.setCodigo("ASI-" + (this.lista.size() + 1));
-        this.lista.add(nueva_asistencia);
-        return true;
-    }
-
-    /**
-     * Agrega un registro recuperado de asistencias.txt. No asigna codigo
-     * nuevo, porque el del archivo es el que debe conservarse.
-     */
-    public boolean agregarDesdeArchivo(Asistencia asistencia_guardada) {
-        if (asistencia_guardada == null) {
+        try (Connection con = new Conexion().conectar()) {
+            String codigo = this.generarCodigo(con);
+            PreparedStatement sql = con.prepareStatement("INSERT INTO asistencia (codigo, estudiante_id, "
+                    + "ciclo_id, fecha, estado, observacion) VALUES (?, "
+                    + "(SELECT persona_id FROM estudiante WHERE codigo = ?), "
+                    + "(SELECT id FROM ciclo WHERE codigo = ?), ?, ?, ?)");
+            sql.setString(1, codigo);
+            sql.setString(2, estudiante);
+            sql.setString(3, ciclo);
+            sql.setDate(4, Date.valueOf(nueva.getFecha()));
+            sql.setString(5, nueva.getEstado());
+            sql.setString(6, nueva.getObservacion());
+            sql.executeUpdate();
+            nueva.setCodigo(codigo);
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos al registrar la asistencia: " + e.getMessage());
             return false;
         }
-        this.lista.add(asistencia_guardada);
-        return true;
     }
 
-    public void listarAsistencias() {
-        if (this.lista.isEmpty()) {
-            System.out.println("No hay asistencias registradas");
-            return;
+    // Siguiente codigo correlativo ASI-0001, ASI-0002, ...
+    private String generarCodigo(Connection con) throws SQLException {
+        ResultSet res = con.prepareStatement("SELECT codigo FROM asistencia").executeQuery();
+        int mayor = 0;
+        while (res.next()) {
+            try {
+                int numero = Integer.parseInt(res.getString("codigo").substring(4));
+                if (numero > mayor) {
+                    mayor = numero;
+                }
+            } catch (NumberFormatException | StringIndexOutOfBoundsException e) {
+                // codigo con otro formato: no cuenta para el correlativo
+            }
         }
-        for (int i = 0; i < this.lista.size(); i++) {
-            this.lista.get(i).verDatos();
+        return String.format("ASI-%04d", mayor + 1);
+    }
+
+    // Elimina un registro de asistencia mal ingresado
+    public boolean eliminarAsistencia(String codigo) {
+        try (Connection con = new Conexion().conectar()) {
+            PreparedStatement sql = con.prepareStatement("DELETE FROM asistencia WHERE codigo = ?");
+            sql.setString(1, codigo);
+            if (sql.executeUpdate() == 0) {
+                System.out.println("Error: no existe la asistencia " + codigo);
+                return false;
+            }
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos al eliminar la asistencia: " + e.getMessage());
+            return false;
         }
+    }
+
+    // true si el estudiante ya tiene asistencia en ese ciclo y esa fecha
+    public boolean existeRegistro(String codigo_estudiante, String codigo_ciclo, LocalDate fecha) {
+        return this.entero("SELECT COUNT(*) FROM asistencia a "
+                + "INNER JOIN estudiante e ON e.persona_id = a.estudiante_id "
+                + "INNER JOIN ciclo c ON c.id = a.ciclo_id "
+                + "WHERE e.codigo = ? AND c.codigo = ? AND a.fecha = ?",
+                codigo_estudiante, codigo_ciclo, Date.valueOf(fecha)) > 0;
     }
 
     /**
-     * Sobrecarga: lista solo los registros con el estado indicado, que puede
-     * ser PRESENTE, TARDANZA, AUSENTE o JUSTIFICADO.
+     * Lista los registros de un ciclo, del mas reciente al mas antiguo
+     * (JOIN de asistencia con estudiante y ciclo).
      */
-    public void listarAsistencias(String estado) {
-        int encontrados = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            Asistencia a = this.lista.get(i);
-            if (a.getEstado() != null && a.getEstado().equalsIgnoreCase(estado)) {
-                a.verDatos();
-                encontrados = encontrados + 1;
+    public ArrayList<Asistencia> listarAsistencias(String codigo_ciclo) {
+        ArrayList<Asistencia> lista = new ArrayList();
+        Ciclo ciclo = this.ciclos.buscarCiclo(codigo_ciclo);
+        if (ciclo == null) {
+            return lista;
+        }
+        HashMap<String, Estudiante> estudiantes = new HashMap();
+        for (Estudiante e : this.personas.listarEstudiantes()) {
+            estudiantes.put(e.getCodigo(), e);
+        }
+        try (Connection con = new Conexion().conectar()) {
+            PreparedStatement sql = con.prepareStatement("SELECT a.codigo, a.fecha, a.estado, a.observacion, "
+                    + "e.codigo AS cod_estudiante FROM asistencia a "
+                    + "INNER JOIN estudiante e ON e.persona_id = a.estudiante_id "
+                    + "INNER JOIN ciclo c ON c.id = a.ciclo_id "
+                    + "WHERE c.codigo = ? ORDER BY a.fecha DESC, a.codigo DESC");
+            sql.setString(1, ciclo.getCodigo());
+            ResultSet res = sql.executeQuery();
+            while (res.next()) {
+                Asistencia a = new Asistencia(estudiantes.get(res.getString("cod_estudiante")), ciclo,
+                        res.getDate("fecha").toLocalDate());
+                a.setCodigo(res.getString("codigo"));
+                a.setEstado(res.getString("estado"));
+                a.setObservacion(res.getString("observacion"));
+                lista.add(a);
             }
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos al listar las asistencias: " + e.getMessage());
         }
-        if (encontrados == 0) {
-            System.out.println("No hay asistencias con estado " + estado);
-        }
+        return lista;
     }
 
     /**
-     * Sobrecarga: lista los registros de un estudiante en un ciclo.
+     * Reporte por matricula: cuantas sesiones tiene cada estudiante en cada
+     * ciclo y a cuantas asistio (JOIN de tres tablas y GROUP BY). Cada fila
+     * tiene: codigo del estudiante, nombre, codigo del ciclo, asistio, sesiones.
      */
-    public void listarAsistencias(Estudiante estudiante, Ciclo ciclo) {
-        int encontrados = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            Asistencia a = this.lista.get(i);
-            if (a.getEstudiante() == estudiante && a.getCiclo() == ciclo) {
-                a.verDatos();
-                encontrados = encontrados + 1;
+    public ArrayList<Object[]> reportePorMatricula() {
+        ArrayList<Object[]> filas = new ArrayList();
+        try (Connection con = new Conexion().conectar()) {
+            ResultSet res = con.prepareStatement("SELECT e.codigo AS cod_estudiante, p.ape_paterno, "
+                    + "p.ape_materno, p.nombres, c.codigo AS cod_ciclo, "
+                    + ASISTIO + " AS asistio, COUNT(*) AS sesiones "
+                    + "FROM asistencia a "
+                    + "INNER JOIN estudiante e ON e.persona_id = a.estudiante_id "
+                    + "INNER JOIN persona p ON p.id = e.persona_id "
+                    + "INNER JOIN ciclo c ON c.id = a.ciclo_id "
+                    + "GROUP BY e.codigo, p.ape_paterno, p.ape_materno, p.nombres, c.codigo "
+                    + "ORDER BY p.ape_paterno, p.ape_materno, c.codigo").executeQuery();
+            while (res.next()) {
+                filas.add(new Object[]{res.getString("cod_estudiante"),
+                    res.getString("ape_paterno") + " " + res.getString("ape_materno") + ", " + res.getString("nombres"),
+                    res.getString("cod_ciclo"), res.getInt("asistio"), res.getInt("sesiones")});
             }
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos en el reporte de asistencia: " + e.getMessage());
         }
-        if (encontrados == 0) {
-            System.out.println("No hay asistencias de ese estudiante en ese ciclo");
-        }
+        return filas;
     }
 
-    public boolean existeRegistro(Estudiante estudiante, Ciclo ciclo, LocalDate fecha) {
-        for (int i = 0; i < this.lista.size(); i++) {
-            Asistencia a = this.lista.get(i);
-            if (a.getEstudiante() == estudiante && a.getCiclo() == ciclo
-                    && a.getFecha().equals(fecha)) {
-                return true;
+    // Porcentaje de asistencia de un estudiante en un ciclo; -1 si no tiene sesiones
+    public int calcularPorcentaje(String codigo_estudiante, String codigo_ciclo) {
+        return this.porcentaje("WHERE e.codigo = ? AND c.codigo = ?", codigo_estudiante, codigo_ciclo);
+    }
+
+    // Sobrecarga: porcentaje del estudiante en todos sus ciclos
+    public int calcularPorcentaje(String codigo_estudiante) {
+        return this.porcentaje("WHERE e.codigo = ?", codigo_estudiante);
+    }
+
+    private int porcentaje(String condicion, Object... valores) {
+        try (Connection con = new Conexion().conectar()) {
+            PreparedStatement sql = con.prepareStatement("SELECT " + ASISTIO + " AS asistio, COUNT(*) AS sesiones "
+                    + "FROM asistencia a INNER JOIN estudiante e ON e.persona_id = a.estudiante_id "
+                    + "INNER JOIN ciclo c ON c.id = a.ciclo_id " + condicion);
+            for (int i = 0; i < valores.length; i++) {
+                sql.setObject(i + 1, valores[i]);
             }
-        }
-        return false;
-    }
-
-    public Asistencia buscarAsistencia(String codigo) {
-        if (codigo == null) {
-            return null;
-        }
-        for (int i = 0; i < this.lista.size(); i++) {
-            Asistencia a = this.lista.get(i);
-            if (a.getCodigo() != null && a.getCodigo().equalsIgnoreCase(codigo.trim())) {
-                return a;
+            ResultSet res = sql.executeQuery();
+            res.next();
+            int sesiones = res.getInt("sesiones");
+            if (sesiones == 0) {
+                return -1;
             }
-        }
-        return null;
-    }
-
-    public Asistencia obtenerAsistencia(int posicion) {
-        try {
-            return this.lista.get(posicion);
-        } catch (IndexOutOfBoundsException e) {
-            System.out.println("Error: la posicion " + posicion + " no existe. La lista tiene "
-                    + this.lista.size() + " asistencia(s)");
-            return null;
-        }
-    }
-
-    /**
-     * Cuenta cuantas sesiones se registraron para un estudiante en un ciclo.
-     */
-    public int contarSesiones(Estudiante estudiante, Ciclo ciclo) {
-        int contador = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            Asistencia a = this.lista.get(i);
-            if (a.getEstudiante() == estudiante && a.getCiclo() == ciclo) {
-                contador = contador + 1;
-            }
-        }
-        return contador;
-    }
-
-    /**
-     * Cuenta en cuantas de esas sesiones el estudiante si asistio. La tardanza
-     * y la falta justificada cuentan como asistencia.
-     */
-    public int contarAsistio(Estudiante estudiante, Ciclo ciclo) {
-        int contador = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            Asistencia a = this.lista.get(i);
-            if (a.getEstudiante() == estudiante && a.getCiclo() == ciclo
-                    && a.cuentaComoAsistio()) {
-                contador = contador + 1;
-            }
-        }
-        return contador;
-    }
-
-    /**
-     * Porcentaje de asistencia del estudiante en el ciclo, de 0 a 100.
-     * Devuelve -1 si no hay sesiones registradas.
-     */
-    public int calcularPorcentaje(Estudiante estudiante, Ciclo ciclo) {
-        int sesiones = this.contarSesiones(estudiante, ciclo);
-        if (sesiones == 0) {
+            return (int) Math.round(res.getInt("asistio") * 100.0 / sesiones);
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos: " + e.getMessage());
             return -1;
         }
-        return (int) Math.round(this.contarAsistio(estudiante, ciclo) * 100.0 / sesiones);
     }
 
-    /**
-     * Sobrecarga: cuenta las sesiones del estudiante en todos sus ciclos.
-     * La usa el reporte de asistencia de la clase principal.
-     */
-    public int contarSesiones(Estudiante estudiante) {
-        int contador = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            if (this.lista.get(i).getEstudiante() == estudiante) {
-                contador = contador + 1;
+    // Estudiantes con menos de 70% de asistencia en el total de sus ciclos
+    public int contarEnRiesgo() {
+        int riesgo = 0;
+        try (Connection con = new Conexion().conectar()) {
+            ResultSet res = con.prepareStatement("SELECT " + ASISTIO + " AS asistio, COUNT(*) AS sesiones "
+                    + "FROM asistencia a GROUP BY a.estudiante_id").executeQuery();
+            while (res.next()) {
+                if (res.getInt("asistio") * 100.0 / res.getInt("sesiones") < 70) {
+                    riesgo = riesgo + 1;
+                }
             }
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos: " + e.getMessage());
         }
-        return contador;
-    }
-
-    /**
-     * Sobrecarga: cuenta en cuantas sesiones asistio el estudiante, en todos
-     * sus ciclos. La tardanza y la falta justificada cuentan como asistencia.
-     */
-    public int contarAsistio(Estudiante estudiante) {
-        int contador = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            Asistencia a = this.lista.get(i);
-            if (a.getEstudiante() == estudiante && a.cuentaComoAsistio()) {
-                contador = contador + 1;
-            }
-        }
-        return contador;
-    }
-
-    /**
-     * Sobrecarga: porcentaje de asistencia del estudiante en todos sus ciclos,
-     * redondeado con Math.round() (criterio 36.8). Devuelve -1 si no tiene
-     * sesiones registradas.
-     */
-    public int calcularPorcentaje(Estudiante estudiante) {
-        int sesiones = this.contarSesiones(estudiante);
-        if (sesiones == 0) {
-            return -1;
-        }
-        return (int) Math.round(this.contarAsistio(estudiante) * 100.0 / sesiones);
+        return riesgo;
     }
 
     public int contarPorEstado(String estado) {
-        int contador = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            Asistencia a = this.lista.get(i);
-            if (a.getEstado() != null && a.getEstado().equalsIgnoreCase(estado)) {
-                contador = contador + 1;
-            }
-        }
-        return contador;
+        return this.entero("SELECT COUNT(*) FROM asistencia WHERE estado = ?", estado);
     }
 
     public int getCantidad() {
-        return this.lista.size();
+        return this.entero("SELECT COUNT(*) FROM asistencia");
     }
 
-    public ArrayList<Asistencia> getLista() {
-        return this.lista;
+    private int entero(String consulta, Object... valores) {
+        try (Connection con = new Conexion().conectar()) {
+            PreparedStatement sql = con.prepareStatement(consulta);
+            for (int i = 0; i < valores.length; i++) {
+                sql.setObject(i + 1, valores[i]);
+            }
+            ResultSet res = sql.executeQuery();
+            res.next();
+            return res.getInt(1);
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos: " + e.getMessage());
+            return 0;
+        }
     }
 }

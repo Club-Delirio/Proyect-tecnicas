@@ -7,8 +7,8 @@ import java.time.LocalDate;
  * estudiante con el ciclo en una fecha determinada y guarda el estado de esa
  * sesion.
  *
- * Estados: PRESENTE, TARDANZA, AUSENTE o JUSTIFICADO. Los tres primeros
- * menos AUSENTE cuentan como asistencia efectiva.
+ * Estados: PRESENTE, TARDANZA, AUSENTE o JUSTIFICADO. Todos menos AUSENTE
+ * cuentan como asistencia efectiva.
  *
  * Es una clase de ASOCIACION entre Estudiante y Ciclo e implementa la
  * interfaz Registrable.
@@ -48,7 +48,7 @@ public class Asistencia implements Registrable {
                 + (this.observacion.isEmpty() ? "" : "  Obs: " + this.observacion));
     }
 
-    // Linea del archivo: codigo;cod_estudiante;cod_ciclo;fecha;estado;observacion
+    // Linea del reporte: codigo;cod_estudiante;cod_ciclo;fecha;estado;observacion
     @Override
     public String convertirALinea() {
         return this.codigo + ";" + this.estudiante.getCodigo() + ";" + this.ciclo.getCodigo() + ";"
@@ -59,7 +59,7 @@ public class Asistencia implements Registrable {
         return codigo;
     }
 
-    // Codigo correlativo de la asistencia (ASI-1, ASI-2, ...)
+    // Codigo correlativo de la asistencia (ASI-0001, ASI-0002, ...); lo asigna el controlador
     public void setCodigo(String codigo) {
         this.codigo = codigo;
     }
@@ -78,7 +78,9 @@ public class Asistencia implements Registrable {
 
     // No se puede registrar la asistencia de una sesion que todavia no ocurrio
     public void setFecha(LocalDate fecha) {
-        if (fecha.isAfter(LocalDate.now())) {
+        if (fecha == null) {
+            System.out.println("Error: ingrese la fecha de la sesión");
+        } else if (fecha.isAfter(LocalDate.now())) {
             System.out.println("Error: no se puede registrar la asistencia de una fecha futura");
         } else {
             this.fecha = fecha;
@@ -104,7 +106,15 @@ public class Asistencia implements Registrable {
         return observacion;
     }
 
+    // Observacion opcional de hasta 120 caracteres
     public void setObservacion(String observacion) {
-        this.observacion = observacion.trim();
+        if (observacion == null) {
+            observacion = "";
+        }
+        if (observacion.trim().length() > 120) {
+            System.out.println("Error: la observación no puede tener más de 120 caracteres");
+        } else {
+            this.observacion = observacion.trim();
+        }
     }
 }

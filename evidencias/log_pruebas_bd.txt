@@ -1,0 +1,175 @@
+PRUEBAS DE LA CAPA DE DATOS (JDBC) - Academia San Fernando
+Fecha de ejecución: 2026-11-29
+Conexión: correcta
+
+== 1. CICLOS (registrar, listar, filtrar) ==
+[OK]    CIC-REG Registrar ciclo regular CIC-001  -> aceptado
+[OK]    CIC-REG Registrar ciclo regular CIC-002  -> aceptado
+[OK]    CIC-REG Registrar ciclo intensivo INT-001  -> aceptado
+[OK]    CIC-REG Registrar ciclo intensivo INT-002  -> aceptado
+[OK]    CIC-REG Registrar ciclo intensivo INT-003  -> aceptado
+[OK]    CIC-DUP Registrar un ciclo con código repetido CIC-001  -> rechazado
+          mensaje: Error: el código CIC-001 ya está registrado
+[OK]    CIC-PRE Ciclo intensivo con prefijo de ciclo regular (CIC-009)  -> rechazado
+          mensaje: Error: el código de un ciclo intensivo debe tener el formato INT-000
+[OK]    CIC-LIS listarCiclos() devuelve 5 ciclos  -> aceptado
+[OK]    CIC-TIP listarCiclos("INTENSIVO") devuelve 3  -> aceptado
+[OK]    CIC-RAN listarCiclos(400, 1000) devuelve 3 (rango de costo)  -> aceptado
+[OK]    CIC-CAT listarPorCategoria("PREMIUM") devuelve CIC-001 e INT-003  -> aceptado
+
+== 2. DOCENTES ==
+[OK]    DOC-REG Registrar docente DOC-001 Rosa Elena Vásquez Mendoza  -> aceptado
+[OK]    DOC-REG Registrar docente DOC-002 Luis Alberto Cerna Ruiz  -> aceptado
+[OK]    DOC-REG Registrar docente DOC-003 Carmen Julia Quispe Alva  -> aceptado
+[OK]    DOC-REG Registrar docente DOC-004 Jorge Iván Salazar Vigo  -> aceptado
+[OK]    DOC-DUP Registrar docente con DNI ya registrado  -> rechazado
+          mensaje: Error: el documento 41256378 ya está registrado (Rosa Elena Vásquez Mendoza)
+[OK]    DOC-VAL Tarifa por hora de S/ 200 (máximo 120)  -> rechazado
+          mensaje: Error: la tarifa por hora debe estar entre S/ 15 y S/ 120
+[OK]    DOC-FIL listarDocentes("MATEMATICA") devuelve 1  -> aceptado
+
+== 3. ESTUDIANTES (registrar, validar, buscar) ==
+[OK]    EST-REG Registrar estudiante EST-001 Diego Armando Huamán Torres  -> aceptado
+[OK]    EST-REG Registrar estudiante EST-002 Lucía Fernanda Chávez Rojas  -> aceptado
+[OK]    EST-REG Registrar estudiante EST-003 Kevin Joel Muñoz Sánchez  -> aceptado
+[OK]    EST-REG Registrar estudiante EST-004 María José Cabrera Llanos  -> aceptado
+[OK]    EST-REG Registrar estudiante EST-005 Anthony Paul Briones Castro  -> aceptado
+[OK]    EST-REG Registrar estudiante EST-006 Valeria Sofía Terrones Pérez  -> aceptado
+[OK]    EST-REG Registrar estudiante EST-007 Jhon Elvis Mendoza Alcántara  -> aceptado
+[OK]    EST-REG Registrar estudiante EST-008 Camila Andrea Rojas Infante  -> aceptado
+[OK]    EST-REG Registrar estudiante EST-009 Brayan Alexis Gálvez Chilón  -> aceptado
+[OK]    EST-REG Registrar estudiante EST-010 Fiorella Milagros Cueva Saldaña  -> aceptado
+[OK]    EST-DNI DNI de 7 dígitos  -> rechazado
+          mensaje: Error: el DNI debe tener 8 dígitos
+[OK]    EST-APO Menor de edad sin apoderado  -> rechazado
+          mensaje: Error: el postulante es menor de edad (15 años), registre los datos de su apoderado
+[OK]    EST-AP2 Mayor de edad sin apoderado (es opcional)  -> aceptado
+[OK]    EST-INV Apellido pegado con espacio duro y nombre con tabulador se limpian y se aceptan  -> aceptado
+[OK]    EST-TEL Teléfono escrito con espacios (987 654 321) se acepta como 987654321  -> aceptado
+[OK]    EST-TE8 Teléfono de 8 dígitos (98883770)  -> rechazado
+          mensaje: Error: el teléfono debe tener 9 dígitos y empezar con 9 (se escribió: 98883770, 8 caracteres)
+[OK]    EST-TIL Nombre con tilde y eñe (José Ñique)  -> aceptado
+[OK]    EST-DUP Registrar estudiante con DNI ya registrado (72345678)  -> rechazado
+          mensaje: Error: el documento 72345678 ya está registrado (Diego Armando Huamán Torres)
+[OK]    EST-COD Registrar estudiante con código ya usado (EST-001)  -> rechazado
+          mensaje: Error: el código EST-001 ya pertenece a otra persona
+[OK]    EST-BUS buscarPorDocumento("41256378") devuelve un Docente (polimorfismo)  -> aceptado
+[OK]    EST-FIL listarEstudiantes("Chávez") encuentra a EST-002  -> aceptado
+
+== 3b. APODERADOS (herencia de Persona y asociación con Estudiante) ==
+[OK]    APO-REG Los 7 estudiantes con apoderado lo guardaron en la tabla apoderado  -> aceptado
+[OK]    APO-LEE buscarEstudiante("EST-002") trae a su apoderado (LEFT JOIN): PADRE: Jorge Chávez Díaz (965223344)  -> aceptado
+[OK]    APO-NUL EST-003 es mayor de edad y no tiene apoderado (apoderado_id NULL)  -> aceptado
+[OK]    APO-POL buscarPorDocumento("41876543") devuelve un Apoderado (polimorfismo)  -> aceptado
+[OK]    APO-PAR Parentesco VECINO (no está en la lista)  -> rechazado
+          mensaje: Error: elija el parentesco del apoderado (padre, madre, hermano(a), abuelo(a), tío(a), tutor legal u otro)
+[OK]    APO-COR Correo sin @ (marta.gmail.com)  -> rechazado
+          mensaje: Error: el correo del apoderado no es válido (ejemplo: nombre@gmail.com)
+[OK]    APO-MIS Apoderado con el mismo documento que el estudiante  -> rechazado
+          mensaje: Error: el apoderado debe ser otra persona (tiene el mismo documento que el estudiante)
+[OK]    APO-INC Apoderado con DNI de 4 dígitos (datos incompletos)  -> rechazado
+          mensaje: Error: el DNI debe tener 8 dígitos
+          mensaje: Error: complete los datos del apoderado (documento, nombres, apellidos, teléfono y parentesco)
+[OK]    APO-DOC Apoderado con el DNI de un docente: se rechaza y la transacción se deshace  -> rechazado
+          mensaje: Error: el documento del apoderado 41256378 ya pertenece a un docente; el apoderado debe ser otra persona
+[OK]    APO-HER Hermano de EST-001 con la misma madre: el apoderado se reutiliza (sigue habiendo 7) y se actualiza su correo  -> aceptado
+[OK]    APO-ELI Eliminar EST-098: su madre sigue registrada porque es apoderada de EST-001  -> aceptado
+[OK]    APO-HUE Eliminar al único estudiante de un apoderado: el apoderado también se borra  -> aceptado
+
+== 4. MODIFICAR ==
+[OK]    EST-MOD Modificar teléfono de EST-003  -> aceptado
+[OK]    EST-MD2 Modificar EST-003 poniéndole el DNI de EST-002  -> rechazado
+          mensaje: Error: el documento 74561234 ya pertenece a otra persona
+[OK]    DOC-MOD Modificar tarifa de DOC-002 a S/ 42  -> aceptado
+[OK]    CIC-MOD Modificar nombre de INT-002  -> aceptado
+
+== 5. MATRÍCULAS, CUOTAS Y CAMPAÑA ==
+[OK]    MAT-REG Matricular EST-001 en CIC-001 (FRACCIONADO) -> MAT-001  S/ 1595.00  -> aceptado
+[OK]    MAT-REG Matricular EST-003 en CIC-001 (CONTADO) -> MAT-002  S/ 1450.00  -> aceptado
+[OK]    MAT-REG Matricular EST-005 en CIC-001 (FRACCIONADO) -> MAT-003  S/ 1551.50  -> aceptado
+[OK]    CAM-REG Registrar campaña CAMPAÑA ESCOLAR 10%  -> aceptado
+[OK]    CAM-VAL Campaña con 30% (máximo 25)  -> rechazado
+          mensaje: Error: el descuento de la campaña debe estar entre 0 y 25%
+[OK]    MAT-REG Matricular EST-002 en CIC-002 (FRACCIONADO) -> MAT-004  S/ 835.74  -> aceptado
+[OK]    MAT-REG Matricular EST-006 en CIC-002 (CONTADO) -> MAT-005  S/ 803.60  -> aceptado
+[OK]    MAT-REG Matricular EST-008 en CIC-002 (FRACCIONADO) -> MAT-006  S/ 883.96  -> aceptado
+[OK]    MAT-REG Matricular EST-001 en INT-003 (CONTADO) -> MAT-007  S/ 990.00  -> aceptado
+[OK]    MAT-REG Matricular EST-003 en INT-003 (FRACCIONADO) -> MAT-008  S/ 1029.60  -> aceptado
+[OK]    MAT-REG Matricular EST-005 en INT-003 (CONTADO) -> MAT-009  S/ 990.00  -> aceptado
+[OK]    MAT-REG Matricular EST-007 en INT-003 (FRACCIONADO) -> MAT-010  S/ 1029.60  -> aceptado
+[OK]    MAT-REG Matricular EST-009 en INT-003 (CONTADO) -> MAT-011  S/ 990.00  -> aceptado
+[OK]    MAT-REG Matricular EST-010 en INT-003 (FRACCIONADO) -> MAT-012  S/ 1029.60  -> aceptado
+[OK]    MAT-REG Matricular EST-002 en INT-003 (CONTADO) -> MAT-013  S/ 990.00  -> aceptado
+[OK]    MAT-REG Matricular EST-004 en INT-003 (CONTADO) -> MAT-014  S/ 990.00  -> aceptado
+[OK]    MAT-REG Matricular EST-006 en INT-003 (FRACCIONADO) -> MAT-015  S/ 1029.60  -> aceptado
+[OK]    MAT-REG Matricular EST-008 en INT-003 (CONTADO) -> MAT-016  S/ 990.00  -> aceptado
+[OK]    MAT-REG Matricular EST-001 en INT-001 (CONTADO) -> MAT-017  S/ 378.00  -> aceptado
+[OK]    MAT-REG Matricular EST-004 en INT-001 (FRACCIONADO) -> MAT-018  S/ 393.12  -> aceptado
+[OK]    MAT-REG Matricular EST-007 en INT-001 (CONTADO) -> MAT-019  S/ 378.00  -> aceptado
+[OK]    MAT-REG Matricular EST-004 en INT-002 (CONTADO) -> MAT-020  S/ 558.00  -> aceptado
+[OK]    MAT-DUP Matricular otra vez a EST-001 en CIC-001  -> rechazado
+          mensaje: Error: Diego Armando Huamán Torres ya está matriculado en CIC-001
+[OK]    MAT-LLE INT-003 con 10/10 matriculados queda CERRADO  -> aceptado
+[OK]    MAT-VAC Matricular en INT-003 (sin vacantes)  -> rechazado
+          mensaje: Error: sin vacantes, el ciclo INT-003 ya está lleno o cerrado
+[OK]    MAT-PRE MAT-001: 1450 - 0 - 0 + 10% de recargo = S/ 1595.00 en 4 cuotas  -> aceptado
+[OK]    MAT-POL MAT-004 (CIC-002 virtual): campaña 10% + descuento virtual 8% (polimorfismo)  -> aceptado
+
+== 6. PAGOS Y ANULACIONES ==
+[OK]    PAG-REG Registrar 26 pagos de cuotas  -> aceptado
+[OK]    PAG-DUP Pagar otra vez la cuota 1 de MAT-001  -> rechazado
+          mensaje: Error: la cuota 1 ya fue pagada el 2026-04-06
+[OK]    PAG-NOE Pagar la cuota 5 de MAT-002 (no existe)  -> rechazado
+          mensaje: Error: la matrícula MAT-002 no tiene la cuota 5
+[OK]    ANU-PAG Anular MAT-001 que tiene cuotas pagadas  -> rechazado
+          mensaje: Error: no se puede anular MAT-001 porque ya tiene 4 cuota(s) pagada(s)
+[OK]    ANU-OK  Anular MAT-021 sin pagos: sus 3 cuotas se borran en cascada (37 -> 34)  -> aceptado
+
+== 7. ASISTENCIA ==
+[OK]    ASI-REG Registrar 66 asistencias  -> aceptado
+[OK]    ASI-NOM Asistencia de EST-009 en INT-001 (no matriculado)  -> rechazado
+          mensaje: Error: EST-009 no está matriculado en INT-001
+[OK]    ASI-DUP Asistencia repetida de EST-001 en INT-001 el 2026-11-02  -> rechazado
+          mensaje: Error: ya se registró la asistencia de EST-001 en INT-001 el 2026-11-02
+[OK]    ASI-FUT Asistencia con fecha futura  -> rechazado
+          mensaje: Error: no se puede registrar la asistencia de una fecha futura
+[OK]    ASI-POR Porcentaje de EST-007 en INT-001 menor a 70% (riesgo)  -> aceptado
+          mensaje: porcentaje = 44%
+[OK]    ASI-RIE contarEnRiesgo() = 1  -> aceptado
+
+== 8. ELIMINAR (con reglas de integridad) ==
+[OK]    ELI-EST Eliminar a EST-001 que tiene matrículas  -> rechazado
+          mensaje: Error: no se puede eliminar a EST-001 porque tiene 3 matrícula(s); primero anúlelas en Pagos y anulaciones
+[OK]    ELI-OK  Eliminar a EST-099 (sin matrículas)  -> aceptado
+[OK]    ELI-DOC Eliminar a DOC-001 que es tutor  -> rechazado
+          mensaje: Error: no se puede eliminar a DOC-001 porque es tutor de 7 matrícula(s)
+[OK]    ELI-CIC Eliminar CIC-001 que tiene matriculados  -> rechazado
+          mensaje: Error: no se puede eliminar CIC-001 porque tiene 3 matrícula(s); anúlelas primero
+[OK]    ELI-CI2 Eliminar CIC-099 (sin matrículas): la fila de ciclo_regular se borra en cascada  -> aceptado
+
+== 9. REPORTES (JOIN y GROUP BY) ==
+   CIC-001  Ciclo Anual Ingenierías  vacantes 40  matrículas 3  ingreso S/ 4596.50
+   CIC-002  Ciclo Repaso Ciencias de la Salud  vacantes 120  matrículas 3  ingreso S/ 2523.30
+   INT-001  Intensivo Matemática UNC  vacantes 25  matrículas 3  ingreso S/ 1149.12
+   INT-002  Intensivo Letras Verano 2027  vacantes 60  matrículas 1  ingreso S/ 558.00
+   INT-003  Intensivo Ingeniería Élite  vacantes 10  matrículas 10  ingreso S/ 10058.40
+   Matrículas: 20   Ingreso total: S/ 18885.32   Recaudado: S/ 15764.02   Por cobrar: S/ 3121.30
+   Planilla docente: S/ 8141.70
+[OK]    REP-HIS Historial de EST-001: 3 ciclos y tipo RECURRENTE (agregación)  -> aceptado
+[OK]    REP-SUM Ingreso total = recaudado + por cobrar  -> aceptado
+
+RESULTADO: 100 casos correctos, 0 con falla
+Script generado: gen/02_datos_iniciales.sql
+
+== 10. CASOS ADICIONALES (eliminar asistencia, exportar CSV, restricciones UNIQUE) ==
+[OK] ASI-ELI eliminar ASI-0048: 66 -> 65
+Error: no existe la asistencia ASI-9999
+[OK] ASI-NOE eliminar ASI-9999 (no existe) rechazado
+[OK] CSV-EXP 20 matriculas + encabezado, BOM=true
+   MAT-001;2026-04-06;EST-001;Huamán Torres, Diego Armando;DOC-001;CIC-001;CICLO REGULAR;FRACCIONADO;4;SIN CAMPANA;0.0;1595.0;1595.0;0.0
+[OK] BUS-DOC buscarPorDocumento(41256378) es Docente -> el formulario de estudiantes no lo registra
+[OK] CSV-POL la misma clase exporta Estudiante (Registrable): 10 lineas
+[OK] UQ-CIC la base rechaza el duplicado: Unique index or primary key violation: "public.CONSTRAINT_INDEX_5 ON public.ciclo(codigo NULLS FIRST) VALUES (
+[OK] UQ-MAT la base rechaza el duplicado: Unique index or primary key violation: "public.uq_matricula_estudiante_ciclo_INDEX_3 ON public.matricula(estud
+
+TOTAL DEL REGISTRO: 107 casos correctos, 0 con falla

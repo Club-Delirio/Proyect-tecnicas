@@ -1,11 +1,14 @@
 package academia;
 
 /**
- * Clase abstracta Persona. Tiene los datos que comparten el estudiante y el
- * docente. Obliga a las clases hijas a implementar verDatos() y
- * convertirALinea().
+ * Clase abstracta Persona. Tiene los datos que comparten el estudiante, el
+ * docente y el apoderado. Obliga a las clases hijas a implementar verDatos()
+ * y convertirALinea().
  *
- * Implementa la interfaz Registrable: Estudiante y Docente la heredan.
+ * En la base de datos es la tabla persona; cada hija tiene su propia tabla
+ * (estudiante, docente y apoderado) unida a persona por su id.
+ *
+ * Implementa la interfaz Registrable: Estudiante, Docente y Apoderado la heredan.
  *
  * @author Cachi Tantalean, Anderson Alexis
  * @author Chuquimango Verastegui, Jhocep Jhanpier
@@ -13,6 +16,10 @@ package academia;
  * @author Rojas Valdivia, Jhann Frank
  */
 public abstract class Persona implements Registrable {
+    // Letras (con tildes y enie) y espacios
+    // Letras de cualquier idioma (con tildes, ñ, ü) y espacios
+    private static final String SOLO_LETRAS = "[\\p{L} ]+";
+
     protected String tipo_doc;
     protected String nro_doc;
     protected String nombres;
@@ -37,10 +44,10 @@ public abstract class Persona implements Registrable {
     // Metodo abstracto: cada clase hija muestra sus datos a su manera
     public abstract void verDatos();
 
-    // Metodo abstracto: cada clase hija arma su propia linea para el archivo
+    // Metodo abstracto: cada clase hija arma su propia linea para el reporte
     public abstract String convertirALinea();
 
-    // Parte de la linea que es igual para el estudiante y para el docente
+    // Parte de la linea que es igual para todas las personas
     protected String datosComunesEnLinea() {
         return this.tipo_doc + ";" + this.nro_doc + ";" + this.nombres + ";"
                 + this.ape_paterno + ";" + this.ape_materno + ";" + this.telefono;
@@ -61,10 +68,10 @@ public abstract class Persona implements Registrable {
 
     // Solo acepta DNI o CE (se guarda en mayusculas)
     public void setTipo_doc(String tipo_doc) {
-        if (tipo_doc.equalsIgnoreCase("DNI") || tipo_doc.equalsIgnoreCase("CE")) {
+        if (tipo_doc != null && (tipo_doc.equalsIgnoreCase("DNI") || tipo_doc.equalsIgnoreCase("CE"))) {
             this.tipo_doc = tipo_doc.toUpperCase();
         } else {
-            System.out.println("Error: tipo de documento invalido, solo se acepta DNI o CE");
+            System.out.println("Error: tipo de documento inválido, solo se acepta DNI o CE");
         }
     }
 
@@ -78,12 +85,13 @@ public abstract class Persona implements Registrable {
             System.out.println("Error: primero debe ingresar el tipo de documento");
             return;
         }
+        nro_doc = limpiar(nro_doc).replace(" ", "");
         if (!nro_doc.matches("[0-9]+")) {
-            System.out.println("Error: el numero de documento solo debe tener digitos");
+            System.out.println("Error: el número de documento solo debe tener dígitos");
         } else if (this.tipo_doc.equals("DNI") && nro_doc.length() != 8) {
-            System.out.println("Error: el DNI debe tener 8 digitos");
+            System.out.println("Error: el DNI debe tener 8 dígitos");
         } else if (this.tipo_doc.equals("CE") && nro_doc.length() != 9) {
-            System.out.println("Error: el CE debe tener 9 digitos");
+            System.out.println("Error: el CE debe tener 9 dígitos");
         } else {
             this.nro_doc = nro_doc;
         }
@@ -95,10 +103,11 @@ public abstract class Persona implements Registrable {
 
     // Solo letras y espacios, minimo 2 caracteres
     public void setNombres(String nombres) {
-        if (nombres.trim().length() >= 2 && nombres.matches("[a-zA-ZaeiouAEIOUnN ]+")) {
-            this.nombres = nombres.trim();
+        String limpio = limpiar(nombres);
+        if (limpio.length() >= 2 && limpio.matches(SOLO_LETRAS)) {
+            this.nombres = limpio;
         } else {
-            System.out.println("Error: los nombres solo deben tener letras (minimo 2)");
+            System.out.println("Error: los nombres solo deben tener letras (mínimo 2)" + mostrarValor(limpio));
         }
     }
 
@@ -107,10 +116,11 @@ public abstract class Persona implements Registrable {
     }
 
     public void setApe_paterno(String ape_paterno) {
-        if (ape_paterno.trim().length() >= 2 && ape_paterno.matches("[a-zA-ZaeiouAEIOUnN ]+")) {
-            this.ape_paterno = ape_paterno.trim();
+        String limpio = limpiar(ape_paterno);
+        if (limpio.length() >= 2 && limpio.matches(SOLO_LETRAS)) {
+            this.ape_paterno = limpio;
         } else {
-            System.out.println("Error: el apellido paterno solo debe tener letras");
+            System.out.println("Error: el apellido paterno solo debe tener letras (mínimo 2)" + mostrarValor(limpio));
         }
     }
 
@@ -119,10 +129,11 @@ public abstract class Persona implements Registrable {
     }
 
     public void setApe_materno(String ape_materno) {
-        if (ape_materno.trim().length() >= 2 && ape_materno.matches("[a-zA-ZaeiouAEIOUnN ]+")) {
-            this.ape_materno = ape_materno.trim();
+        String limpio = limpiar(ape_materno);
+        if (limpio.length() >= 2 && limpio.matches(SOLO_LETRAS)) {
+            this.ape_materno = limpio;
         } else {
-            System.out.println("Error: el apellido materno solo debe tener letras");
+            System.out.println("Error: el apellido materno solo debe tener letras (mínimo 2)" + mostrarValor(limpio));
         }
     }
 
@@ -132,10 +143,30 @@ public abstract class Persona implements Registrable {
 
     // Celular peruano: 9 digitos y empieza con 9
     public void setTelefono(String telefono) {
+        telefono = limpiar(telefono).replaceAll("[ -]", ""); // acepta 987 654 321 o 987-654-321
         if (telefono.length() == 9 && telefono.startsWith("9") && telefono.matches("[0-9]+")) {
             this.telefono = telefono;
         } else {
-            System.out.println("Error: el telefono debe tener 9 digitos y empezar con 9");
+            System.out.println("Error: el teléfono debe tener 9 dígitos y empezar con 9" + mostrarValor(telefono));
         }
+    }
+
+    /**
+     * Limpia un texto escrito o pegado en la ventana: quita los caracteres
+     * que no se ven (espacio duro de Word o de una pagina web, tabuladores,
+     * marcas invisibles) y deja un solo espacio entre palabras. Sin esto,
+     * "Chuquimango" pegado con un espacio duro al final se rechazaria aunque
+     * en la pantalla se vea bien.
+     */
+    protected static String limpiar(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        return texto.replaceAll("[\\p{Cc}\\p{Cf}\\p{Z}]", " ").replaceAll(" +", " ").trim();
+    }
+
+    // Parte final del mensaje de error con lo que se escribio, para ver que fallo
+    private static String mostrarValor(String valor) {
+        return valor.isEmpty() ? " (está vacío)" : " (se escribió: " + valor + ", " + valor.length() + " caracteres)";
     }
 }

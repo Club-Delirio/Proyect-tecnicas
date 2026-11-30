@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 /**
  * Ciclo regular: ademas de los datos de Ciclo tiene turno, los meses que dura
- * y la cantidad de simulacros que incluye.
+ * y la cantidad de simulacros que incluye. Su codigo empieza con CIC.
  *
  * Categoria por costo base: menos de S/ 600 BASICO, hasta S/ 1200 INTERMEDIO,
  * mas PREMIUM.
@@ -38,6 +38,11 @@ public class CicloRegular extends Ciclo {
         return "CICLO REGULAR";
     }
 
+    @Override
+    public String getPrefijo() {
+        return "CIC";
+    }
+
     // Categoria por costo base: menos de 600 BASICO, hasta 1200 INTERMEDIO, mas PREMIUM
     @Override
     public String calcularCategoria() {
@@ -53,7 +58,7 @@ public class CicloRegular extends Ciclo {
     // Descuento por modalidad virtual: 8%
     @Override
     public double calcularDescuento() {
-        if (this.modalidad.equals("VIRTUAL")) {
+        if ("VIRTUAL".equals(this.modalidad)) {
             return 8;
         }
         return 0;
@@ -63,14 +68,14 @@ public class CicloRegular extends Ciclo {
     public void verDatos() {
         System.out.println("CICLO REGULAR");
         this.verDatosGenerales();
-        System.out.println("   Turno: " + this.turno + "  Duracion: " + this.meses_duracion
+        System.out.println("   Turno: " + this.turno + "  Duración: " + this.meses_duracion
                 + " meses  Simulacros incluidos: " + this.nro_simulacros);
     }
 
-    // Linea del archivo: CICLO;codigo;nombre;inicio;fin;costo;modalidad;vacantes;matriculados;estado;turno;meses;simulacros
+    // Linea del reporte: REGULAR;codigo;nombre;inicio;fin;costo;modalidad;vacantes;matriculados;estado;turno;meses;simulacros
     @Override
     public String convertirALinea() {
-        return "CICLO;" + this.datosComunesEnLinea() + ";" + this.turno + ";"
+        return "REGULAR;" + this.datosComunesEnLinea() + ";" + this.turno + ";"
                 + this.meses_duracion + ";" + this.nro_simulacros;
     }
 
@@ -97,7 +102,7 @@ public class CicloRegular extends Ciclo {
         if (meses_duracion >= 2 && meses_duracion <= 10) {
             this.meses_duracion = meses_duracion;
         } else {
-            System.out.println("Error: la duracion del ciclo regular debe estar entre 2 y 10 meses");
+            System.out.println("Error: la duración del ciclo regular debe estar entre 2 y 10 meses");
         }
     }
 
@@ -108,13 +113,13 @@ public class CicloRegular extends Ciclo {
     // Al menos un simulacro por mes y como maximo cuatro por mes
     public void setNro_simulacros(int nro_simulacros) {
         if (this.meses_duracion == 0) {
-            System.out.println("Error: primero debe ingresar la duracion en meses");
+            System.out.println("Error: primero debe ingresar una duración válida en meses");
         } else if (nro_simulacros < this.meses_duracion) {
             System.out.println("Error: debe haber al menos un simulacro por mes, es decir "
-                    + this.meses_duracion + " como minimo");
+                    + this.meses_duracion + " como mínimo");
         } else if (nro_simulacros > this.meses_duracion * 4) {
-            System.out.println("Error: no puede haber mas de cuatro simulacros por mes, es decir "
-                    + (this.meses_duracion * 4) + " como maximo");
+            System.out.println("Error: no puede haber más de cuatro simulacros por mes, es decir "
+                    + (this.meses_duracion * 4) + " como máximo");
         } else {
             this.nro_simulacros = nro_simulacros;
         }

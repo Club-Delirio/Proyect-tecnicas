@@ -4,14 +4,17 @@ import java.time.LocalDate;
 
 /**
  * Clase abstracta Ciclo. Representa lo que la academia ofrece: un ciclo
- * regular o un curso intensivo. Todos tienen codigo, nombre, fechas, costo
+ * regular o un ciclo intensivo. Todos tienen codigo, nombre, fechas, costo
  * base, modalidad y un numero de vacantes.
  *
- * Obliga a las clases hijas (CicloRegular y CursoIntensivo) a implementar
- * verDatos(), calcularCategoria(), calcularDescuento(), getTipo() y
- * convertirALinea().
+ * Obliga a las clases hijas (CicloRegular y CicloIntensivo) a implementar
+ * verDatos(), calcularCategoria(), calcularDescuento(), getTipo(),
+ * getPrefijo() y convertirALinea().
  *
- * Implementa la interfaz Registrable: CicloRegular y CursoIntensivo la heredan.
+ * En la base de datos es la tabla ciclo; cada hija tiene su propia tabla
+ * (ciclo_regular y ciclo_intensivo) unida a ciclo por su id.
+ *
+ * Implementa la interfaz Registrable: CicloRegular y CicloIntensivo la heredan.
  *
  * @author Cachi Tantalean, Anderson Alexis
  * @author Chuquimango Verastegui, Jhocep Jhanpier
@@ -26,8 +29,8 @@ public abstract class Ciclo implements Registrable {
     protected double costo_base;
     protected String modalidad;          // PRESENCIAL o VIRTUAL
     protected int vacantes = -1;          // -1 = todavia no ingresado
-    protected int matriculados = 0;
-    protected String estado = "ABIERTO";  // ABIERTO o CERRADO
+    protected int matriculados = 0;       // se calcula en la base de datos (COUNT de matriculas)
+    protected String estado = "ABIERTO";  // ABIERTO o CERRADO (CERRADO cuando no quedan vacantes)
 
     // Constructor vacio: los datos se ingresan con los setters
     public Ciclo() {
@@ -51,12 +54,14 @@ public abstract class Ciclo implements Registrable {
 
     public abstract double calcularDescuento();   // porcentaje de descuento propio del tipo
 
-    public abstract String getTipo();             // CICLO REGULAR o CURSO INTENSIVO
+    public abstract String getTipo();             // CICLO REGULAR o CICLO INTENSIVO
+
+    public abstract String getPrefijo();          // CIC o INT: inicio del codigo segun el tipo
 
     public abstract String convertirALinea();
 
     // ---------------- METODOS COMUNES ----------------
-    // Parte de la linea que es igual para el ciclo regular y el curso intensivo
+    // Parte de la linea que es igual para el ciclo regular y el ciclo intensivo
     protected String datosComunesEnLinea() {
         return this.codigo + ";" + this.nombre + ";" + this.fec_inicio + ";" + this.fec_fin + ";"
                 + this.costo_base + ";" + this.modalidad + ";" + this.vacantes + ";"
@@ -71,24 +76,6 @@ public abstract class Ciclo implements Registrable {
         return this.vacantes - this.matriculados;
     }
 
-    // Suma un matriculado y cierra el ciclo cuando se agotan las vacantes
-    public void registrarMatriculado() {
-        this.matriculados = this.matriculados + 1;
-        if (this.matriculados >= this.vacantes) {
-            this.estado = "CERRADO";
-        }
-    }
-
-    // Devuelve una vacante cuando se anula una matricula (RF-28) y reabre el ciclo si estaba lleno
-    public void liberarVacante() {
-        if (this.matriculados > 0) {
-            this.matriculados = this.matriculados - 1;
-        }
-        if (this.estado.equals("CERRADO") && this.matriculados < this.vacantes) {
-            this.estado = "ABIERTO";
-        }
-    }
-
     // El ciclo esta vigente si la fecha de hoy cae dentro de su rango
     public boolean estaVigente() {
         LocalDate hoy = LocalDate.now();
@@ -97,11 +84,11 @@ public abstract class Ciclo implements Registrable {
 
     // Datos que se muestran para cualquier ciclo; las hijas lo llaman dentro de verDatos()
     protected void verDatosGenerales() {
-        System.out.println("   Codigo: " + this.codigo + "  Nombre: " + this.nombre
+        System.out.println("   Código: " + this.codigo + "  Nombre: " + this.nombre
                 + "  Modalidad: " + this.modalidad);
         System.out.println("   Del " + this.fec_inicio + " al " + this.fec_fin
                 + "  Costo base: S/ " + String.format("%.2f", this.costo_base)
-                + "  Categoria: " + this.calcularCategoria()
+                + "  Categoría: " + this.calcularCategoria()
                 + "  Vacantes: " + this.matriculados + "/" + this.vacantes
                 + "  Estado: " + this.estado);
     }
@@ -111,15 +98,15 @@ public abstract class Ciclo implements Registrable {
         return codigo;
     }
 
-    // Formato CIC-000 o CUR-000 segun el tipo
+    // Formato CIC-000 para un ciclo regular o INT-000 para un ciclo intensivo (polimorfismo con getPrefijo)
     public void setCodigo(String codigo) {
-        codigo = codigo.toUpperCase();
-        if (codigo.length() == 7 && (codigo.startsWith("CIC-") || codigo.startsWith("CUR-"))
+        codigo = codigo.trim().toUpperCase();
+        if (codigo.length() == 7 && codigo.startsWith(this.getPrefijo() + "-")
                 && codigo.substring(4).matches("[0-9]+")) {
             this.codigo = codigo;
         } else {
-            System.out.println("Error: el codigo debe tener el formato CIC-000 para un ciclo "
-                    + "regular o CUR-000 para un curso intensivo");
+            System.out.println("Error: el código de un " + this.getTipo().toLowerCase()
+                    + " debe tener el formato " + this.getPrefijo() + "-000");
         }
     }
 
@@ -141,8 +128,10 @@ public abstract class Ciclo implements Registrable {
 
     // No se puede programar un ciclo que empezo hace mas de un anio
     public void setFec_inicio(LocalDate fec_inicio) {
-        if (fec_inicio.isBefore(LocalDate.now().minusYears(1))) {
-            System.out.println("Error: la fecha de inicio no puede tener mas de un anio de antiguedad");
+        if (fec_inicio == null) {
+            System.out.println("Error: ingrese la fecha de inicio");
+        } else if (fec_inicio.isBefore(LocalDate.now().minusYears(1))) {
+            System.out.println("Error: la fecha de inicio no puede tener más de un año de antigüedad");
         } else {
             this.fec_inicio = fec_inicio;
         }
@@ -155,14 +144,26 @@ public abstract class Ciclo implements Registrable {
     // La fecha de fin debe ser posterior a la de inicio; exige ingresar antes el inicio
     public void setFec_fin(LocalDate fec_fin) {
         if (this.fec_inicio == null) {
-            System.out.println("Error: primero debe ingresar la fecha de inicio");
+            System.out.println("Error: primero debe ingresar una fecha de inicio válida");
             return;
         }
-        if (!fec_fin.isAfter(this.fec_inicio)) {
+        if (fec_fin == null) {
+            System.out.println("Error: ingrese la fecha de fin");
+        } else if (!fec_fin.isAfter(this.fec_inicio)) {
             System.out.println("Error: la fecha de fin debe ser posterior a la de inicio");
         } else {
             this.fec_fin = fec_fin;
         }
+    }
+
+    /**
+     * Asigna las fechas leidas de la base de datos. No vuelve a aplicar la
+     * regla de antiguedad: se valido al registrar el ciclo y con el tiempo un
+     * ciclo puede tener mas de un anio sin dejar de ser valido.
+     */
+    public void cargarFechas(LocalDate fec_inicio, LocalDate fec_fin) {
+        this.fec_inicio = fec_inicio;
+        this.fec_fin = fec_fin;
     }
 
     public double getCosto_base() {
@@ -184,7 +185,7 @@ public abstract class Ciclo implements Registrable {
 
     // Solo PRESENCIAL o VIRTUAL
     public void setModalidad(String modalidad) {
-        if (modalidad.equalsIgnoreCase("PRESENCIAL") || modalidad.equalsIgnoreCase("VIRTUAL")) {
+        if (modalidad != null && (modalidad.equalsIgnoreCase("PRESENCIAL") || modalidad.equalsIgnoreCase("VIRTUAL"))) {
             this.modalidad = modalidad.toUpperCase();
         } else {
             System.out.println("Error: la modalidad debe ser PRESENCIAL o VIRTUAL");
@@ -205,6 +206,9 @@ public abstract class Ciclo implements Registrable {
             System.out.println("Error: un ciclo PRESENCIAL no puede superar las 45 vacantes por aula");
         } else if (this.modalidad.equals("VIRTUAL") && vacantes > 200) {
             System.out.println("Error: un ciclo VIRTUAL no puede superar las 200 vacantes");
+        } else if (vacantes < this.matriculados) {
+            System.out.println("Error: el ciclo ya tiene " + this.matriculados
+                    + " matriculados, las vacantes no pueden ser menos");
         } else {
             this.vacantes = vacantes;
         }
@@ -214,22 +218,15 @@ public abstract class Ciclo implements Registrable {
         return matriculados;
     }
 
-    public String getEstado() {
-        return estado;
-    }
-
-    // Se usa al cargar del archivo un ciclo que ya estaba cerrado
-    public void setEstado(String estado) {
-        if (estado.equalsIgnoreCase("ABIERTO") || estado.equalsIgnoreCase("CERRADO")) {
-            this.estado = estado.toUpperCase();
-        } else {
-            System.out.println("Error: el estado debe ser ABIERTO o CERRADO");
-        }
-    }
-
+    // Cantidad de matriculados contada en la base de datos; cierra el ciclo si ya no hay vacantes
     public void setMatriculados(int matriculados) {
         if (matriculados >= 0) {
             this.matriculados = matriculados;
+            this.estado = (this.vacantes > 0 && matriculados >= this.vacantes) ? "CERRADO" : "ABIERTO";
         }
+    }
+
+    public String getEstado() {
+        return estado;
     }
 }

@@ -3,13 +3,15 @@
 **Proyecto:** Sistema de gestión de matrícula y control de asistencia — Academia Preuniversitaria San Fernando
 **Curso:** Técnicas de Programación Orientada a Objetos (SIST1202A) — UPN Cajamarca, 2026-2
 **Equipo:** Cachi Tantaleán Anderson Alexis · Chuquimango Verástegui Jhocep Jhanpier · Rodrigo Ortiz Sumil Arturo · Rojas Valdivia Jhann Frank
-**Semana del sílabo:** 7 (actualizado en las semanas 12 y 13)
+**Semana del sílabo:** 7 (actualizado para el proyecto final, semana 16)
 
 ---
 
 ## 1. Propósito de este documento
 
 Una restricción es una condición que el equipo no puede cambiar y que limita las decisiones de diseño. No es un problema a resolver: es un límite dentro del cual hay que construir. Confundir una restricción con un requerimiento lleva a prometer lo que no se puede entregar.
+
+> **Actualización del proyecto final (semanas 14 a 16).** Dos restricciones cambiaron cuando el sílabo llegó a la conexión con bases de datos: **R-02** dejó de aplicarse porque el equipo instaló MySQL con XAMPP en sus equipos, y los datos pasaron de archivos de texto a la base `academia_san_fernando` (RF-42); y en **R-01** la interfaz Swing pasó a hacerse con el diseñador de formularios de NetBeans (ventanas `.form` que se editan arrastrando componentes), con gráficos JavaFX. El resto de decisiones se mantiene. La tabla de la sección 9 ya refleja el estado final; las secciones intermedias conservan el análisis original de la semana 7.
 
 Este documento identifica las restricciones reales del proyecto, evalúa las alternativas disponibles frente a cada una y deja constancia de la decisión adoptada y de su consecuencia. Las decisiones registradas aquí explican por qué el sistema está construido como está, y son la base de los objetivos y del alcance definidos en `docs/objetivos-y-alcance.md`.
 
@@ -212,7 +214,7 @@ Este documento identifica las restricciones reales del proyecto, evalúa las alt
 
 **Descripción.** Una academia no cobra siempre el precio de lista: hay campañas de pronto pago que la dirección fija, descuentos que dependen de la modalidad o de la duración, y recargos cuando el apoderado fracciona el pago. Escribir esos porcentajes dentro del código obligaría a recompilar en cada campaña.
 
-**Decisión.** El descuento de campaña se ingresa al iniciar la jornada, con su nombre y su porcentaje validado entre 0 y 25 por ciento, y queda guardado en cada matrícula junto con el monto que representó. Los descuentos propios del tipo de ciclo se resuelven por polimorfismo: `Matricula` invoca `calcularDescuento()` sin saber si el objeto es un `CicloRegular` o un `CursoIntensivo`.
+**Decisión.** El descuento de campaña se ingresa al iniciar la jornada, con su nombre y su porcentaje validado entre 0 y 25 por ciento, y queda guardado en cada matrícula junto con el monto que representó. Los descuentos propios del tipo de ciclo se resuelven por polimorfismo: `Matricula` invoca `calcularDescuento()` sin saber si el objeto es un `CicloRegular` o un `CicloIntensivo`.
 
 **Consecuencia.** Cambiar la campaña no exige tocar el código. Agregar un tercer tipo de oferta —un taller de reforzamiento, por ejemplo— solo exige crear una clase que extienda `Ciclo`: ni `Matricula` ni los reportes cambian.
 
@@ -242,16 +244,16 @@ Este documento identifica las restricciones reales del proyecto, evalúa las alt
 
 | Restricción | Decisión adoptada | Requerimiento pendiente que genera |
 |---|---|---|
-| R-01 Lenguaje y paradigma fijados | Aplicación de consola con catorce clases, dos jerarquías de herencia y cuatro controladores; en la semana 12, interfaz Swing sobre el mismo modelo | RF-43 (implementado en la semana 12) |
-| R-02 Sin base de datos | Persistencia en archivos de texto mediante `ArchivoUtil` | RF-42 |
+| R-01 Lenguaje y paradigma fijados | Java orientado a objetos con dos jerarquías de herencia, una interfaz y cuatro controladores; consola hasta la semana 11, Swing en la 12 y formularios del diseñador de NetBeans (con gráficos JavaFX) en el proyecto final | RF-43 (implementado) |
+| R-02 Sin base de datos (hasta la semana 13) | Archivos de texto mediante `ArchivoUtil` hasta la T3; en el proyecto final, MySQL de XAMPP con JDBC | RF-42 (implementado) |
 | R-03 Equipo en formación | Dominio en clases abstractas, flujo en la clase principal | — |
-| R-04 Plazo del curso | 45 requerimientos documentados; 15 implementados en la semana 11 y 22 en la semana 13 | Los 23 pendientes, según prioridad |
+| R-04 Plazo del curso | 50 requerimientos documentados; 15 implementados en la semana 11, 22 en la 13 y 28 en el proyecto final | Los 21 pendientes, según prioridad |
 | R-05 Trabajo asincrónico | Repositorio con ramas, pull requests y guía de Git documentada | — |
 | R-06 Cuatro integrantes sin dedicación exclusiva | Reparto por clase con convención de estilo escrita | — |
-| R-07 Sin datos reales | Juego de datos de prueba ficticio cargable al iniciar | — |
-| R-08 Aplicación autónoma | Proyecto de NetBeans sin dependencias externas | — |
-| R-09 Sin interfaz gráfica en la entrega de la semana 11 | Reportes por consola y exportación a CSV | RF-26 (RF-43 ya implementado) |
-| R-10 Usuario no informático | Validación en los `set` con bucle de reintento y captura de excepciones | — |
+| R-07 Sin datos reales | Juego de datos ficticio en `sql/02_datos_iniciales.sql` | — |
+| R-08 Aplicación autónoma | Proyecto de NetBeans con dos dependencias documentadas: JavaFX SDK 21 y el conector MySQL (incluido en `lib/`) | — |
+| R-09 Sin interfaz gráfica en la entrega de la semana 11 | Reportes por consola y CSV; en el proyecto final, tablero con gráficos y exportación a CSV | RF-26 (RF-43 y RF-49 implementados) |
+| R-10 Usuario no informático | Validación en los `set`; la ventana muestra todos los errores juntos y pide confirmación antes de matricular, anular o eliminar | — |
 | R-11 Precios y descuentos variables | Campaña ingresada en ejecución; descuentos resueltos por polimorfismo | RF-30 (RF-27 ya implementado) |
 | R-12 Ley 29733 | Datos ficticios, apoderado obligatorio para menores y control de acceso documentado | RF-44, RF-45 |
 

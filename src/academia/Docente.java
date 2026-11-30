@@ -16,8 +16,8 @@ public class Docente extends Persona {
     private double tarifa_hora;
     private double bonificacion;      // porcentaje por estudiante que tutorea, por ejemplo 2 = 2%
     private int horas_dictadas;
-    private int cant_matriculas;
-    private double monto_gestionado;
+    private int cant_matriculas;      // se calcula en la base de datos (COUNT de sus matriculas)
+    private double monto_gestionado;  // se calcula en la base de datos (SUM del precio final)
 
     // Constructor vacio: los datos se ingresan con los setters
     public Docente() {
@@ -39,11 +39,11 @@ public class Docente extends Persona {
 
     // Formato DOC-000 (DOC, guion y 3 digitos)
     public void setCodigo(String codigo) {
-        codigo = codigo.toUpperCase();
+        codigo = codigo.trim().toUpperCase();
         if (codigo.length() == 7 && codigo.startsWith("DOC-") && codigo.substring(4).matches("[0-9]+")) {
             this.codigo = codigo;
         } else {
-            System.out.println("Error: el codigo debe tener el formato DOC-000 (ejemplo DOC-001)");
+            System.out.println("Error: el código debe tener el formato DOC-000 (ejemplo DOC-001)");
         }
     }
 
@@ -86,12 +86,30 @@ public class Docente extends Persona {
         if (bonificacion >= 1 && bonificacion <= 5) {
             this.bonificacion = bonificacion;
         } else {
-            System.out.println("Error: la bonificacion debe estar entre 1 y 5 por ciento");
+            System.out.println("Error: la bonificación debe estar entre 1 y 5 por ciento");
         }
     }
 
     public int getHoras_dictadas() {
         return horas_dictadas;
+    }
+
+    // Horas dictadas en el periodo: de 0 a 200
+    public void setHoras_dictadas(int horas_dictadas) {
+        if (horas_dictadas >= 0 && horas_dictadas <= 200) {
+            this.horas_dictadas = horas_dictadas;
+        } else {
+            System.out.println("Error: las horas dictadas deben estar entre 0 y 200");
+        }
+    }
+
+    // Suma las horas que el docente dicto en el periodo
+    public void registrarHoras(int horas) {
+        if (horas <= 0 || this.horas_dictadas + horas > 200) {
+            System.out.println("Error: las horas dictadas deben sumar entre 1 y 200 en el periodo");
+            return;
+        }
+        this.horas_dictadas = this.horas_dictadas + horas;
     }
 
     public int getCant_matriculas() {
@@ -102,27 +120,10 @@ public class Docente extends Persona {
         return monto_gestionado;
     }
 
-    // Suma las horas que el docente dicto en el periodo
-    public void registrarHoras(int horas) {
-        if (horas <= 0 || horas > 200) {
-            System.out.println("Error: las horas dictadas deben estar entre 1 y 200 al mes");
-            return;
-        }
-        this.horas_dictadas = this.horas_dictadas + horas;
-    }
-
-    // Suma una matricula y su monto al acumulado del docente tutor
-    public void registrarMatricula(double precio_final) {
-        this.cant_matriculas = this.cant_matriculas + 1;
-        this.monto_gestionado = this.monto_gestionado + precio_final;
-    }
-
-    // Resta una matricula anulada del acumulado del docente tutor (RF-28)
-    public void quitarMatricula(double precio_final) {
-        if (this.cant_matriculas > 0) {
-            this.cant_matriculas = this.cant_matriculas - 1;
-            this.monto_gestionado = Math.round((this.monto_gestionado - precio_final) * 100) / 100.0;
-        }
+    // Tutorias y monto gestionado calculados por la base de datos (COUNT y SUM de sus matriculas)
+    public void cargarTutorias(int cant_matriculas, double monto_gestionado) {
+        this.cant_matriculas = cant_matriculas;
+        this.monto_gestionado = monto_gestionado;
     }
 
     // Pago por dictado = tarifa por hora x horas dictadas
@@ -136,25 +137,25 @@ public class Docente extends Persona {
     }
 
     public double calcularPagoTotal() {
-        return this.calcularPagoHoras() + this.calcularBonificacion();
+        return Math.round((this.calcularPagoHoras() + this.calcularBonificacion()) * 100) / 100.0;
     }
 
     @Override
     public void verDatos() {
-        System.out.println("DOCENTE  Codigo: " + this.codigo + "  Documento: " + this.tipo_doc
+        System.out.println("DOCENTE  Código: " + this.codigo + "  Documento: " + this.tipo_doc
                 + " " + this.nro_doc + "  Nombre: " + this.getNombreEnNomina());
         System.out.println("   Especialidad: " + this.especialidad
                 + "  Tarifa: S/ " + String.format("%.2f", this.tarifa_hora) + " por hora"
-                + "  Bonificacion: " + this.bonificacion + "%"
-                + "  Telefono: " + this.telefono);
+                + "  Bonificación: " + this.bonificacion + "%"
+                + "  Teléfono: " + this.telefono);
         System.out.println("   Horas dictadas: " + this.horas_dictadas
                 + "  Pago por dictado: S/ " + String.format("%.2f", this.calcularPagoHoras())
-                + "  Tutorias: " + this.cant_matriculas
-                + "  Bonificacion ganada: S/ " + String.format("%.2f", this.calcularBonificacion())
+                + "  Tutorías: " + this.cant_matriculas
+                + "  Bonificación ganada: S/ " + String.format("%.2f", this.calcularBonificacion())
                 + "  TOTAL: S/ " + String.format("%.2f", this.calcularPagoTotal()));
     }
 
-    // Linea del archivo: DOCENTE;tipo_doc;nro_doc;nombres;ape_pat;ape_mat;telefono;codigo;especialidad;tarifa;bonificacion;horas
+    // Linea del reporte: DOCENTE;tipo_doc;nro_doc;nombres;ape_pat;ape_mat;telefono;codigo;especialidad;tarifa;bonificacion;horas
     @Override
     public String convertirALinea() {
         return "DOCENTE;" + this.datosComunesEnLinea() + ";" + this.codigo + ";"
