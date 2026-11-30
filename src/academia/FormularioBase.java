@@ -1,142 +1,48 @@
 package academia;
 
-import java.awt.Font;
-import java.awt.event.ActionListener;
+import java.awt.Component;
+import java.awt.Image;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import javax.swing.JButton;
+import javax.swing.ImageIcon;
 import javax.swing.JComboBox;
-import javax.swing.JInternalFrame;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Clase abstracta base de todas las ventanas internas del sistema.
- *
- * Cada ventana es un JInternalFrame que se abre dentro del escritorio
- * (JDesktopPane) de la VentanaPrincipal, como en la clase 12. Esta clase:
- * - HEREDA de JInternalFrame e IMPLEMENTA la interfaz ActionListener, asi
- *   cada ventana hija programa sus botones en actionPerformed();
- * - obliga a las hijas a implementar componentes() y refrescar();
- * - reune los metodos que todas repiten (crear etiquetas, cajas, botones y
- *   tablas con setBounds, leer numeros y fechas, mostrar mensajes).
- *
- * Las reglas de validacion NO se repiten en las ventanas: viven en los
- * metodos set de cada clase. La ventana llama a los set y recoge los
- * mensajes "Error: ..." que esos set imprimen, para mostrarlos al usuario.
+ * Metodos que comparten todas las ventanas (formularios de NetBeans) para no
+ * repetirlos en cada una:
+ *   - la validacion con los set del modelo (captura sus mensajes "Error: ..."),
+ *   - la lectura de numeros y fechas con try/catch,
+ *   - el manejo de las tablas (JTable con DefaultTableModel) y de los combos,
+ *   - los mensajes al usuario (JOptionPane) con sonido.
  *
  * @author Cachi Tantalean, Anderson Alexis
  * @author Chuquimango Verastegui, Jhocep Jhanpier
  * @author Rodrigo Ortiz, Sumil Arturo
  * @author Rojas Valdivia, Jhann Frank
  */
-public abstract class FormularioBase extends JInternalFrame implements ActionListener {
-    protected VentanaPrincipal principal;
-    private PrintStream consola;
-    private ByteArrayOutputStream mensajes;
+public class FormularioBase {
+    public static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static PrintStream consola;
+    private static ByteArrayOutputStream mensajes;
 
-    public FormularioBase(String titulo, int ancho, int alto, VentanaPrincipal principal) {
-        super(titulo, false, true, true, true); // no redimensionable; se puede cerrar, maximizar y minimizar
-        this.principal = principal;
-        setDefaultCloseOperation(JInternalFrame.DISPOSE_ON_CLOSE);
-        setSize(ancho, alto);
-        setLayout(null); // posicionamiento con setBounds, como en la clase 12
-    }
-
-    // Crea y ubica los controles de la ventana
-    protected abstract void componentes();
-
-    // Vuelve a cargar las tablas y listas con los datos actuales
-    public abstract void refrescar();
-
-    // ================== CREACION DE CONTROLES ==================
-
-    protected JLabel etiqueta(String texto, int x, int y, int ancho) {
-        JLabel etiqueta = new JLabel(texto);
-        etiqueta.setBounds(x, y, ancho, 25); // X, Y, ANCHO, ALTO
-        add(etiqueta);
-        return etiqueta;
-    }
-
-    protected JLabel titulo(String texto, int x, int y, int ancho) {
-        JLabel titulo = this.etiqueta(texto, x, y, ancho);
-        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 14f));
-        return titulo;
-    }
-
-    protected JTextField caja(int x, int y, int ancho) {
-        JTextField caja = new JTextField();
-        caja.setBounds(x, y, ancho, 25);
-        add(caja);
-        return caja;
-    }
-
-    protected JButton boton(String texto, int x, int y, int ancho) {
-        JButton boton = new JButton(texto);
-        boton.setBounds(x, y, ancho, 30);
-        boton.addActionListener(this); // el evento lo atiende actionPerformed() de la ventana
-        add(boton);
-        return boton;
-    }
-
-    protected JComboBox<String> combo(String[] opciones, int x, int y, int ancho) {
-        JComboBox<String> combo = new JComboBox<>(opciones);
-        combo.setBounds(x, y, ancho, 25);
-        add(combo);
-        return combo;
-    }
-
-    // Tabla de solo lectura dentro de un JScrollPane
-    protected JTable tabla(String[] columnas, int x, int y, int ancho, int alto) {
-        DefaultTableModel modelo = new DefaultTableModel(columnas, 0) {
-            @Override
-            public boolean isCellEditable(int fila, int columna) {
-                return false;
-            }
-        };
-        JTable tabla = new JTable(modelo);
-        tabla.setRowHeight(22);
-        tabla.getTableHeader().setReorderingAllowed(false);
-        JScrollPane desplazamiento = new JScrollPane(tabla);
-        desplazamiento.setBounds(x, y, ancho, alto);
-        add(desplazamiento);
-        return tabla;
-    }
-
-    protected JTextArea areaTexto(int x, int y, int ancho, int alto) {
-        JTextArea area = new JTextArea();
-        area.setEditable(false);
-        area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-        JScrollPane desplazamiento = new JScrollPane(area);
-        desplazamiento.setBounds(x, y, ancho, alto);
-        add(desplazamiento);
-        return area;
-    }
-
-    // Borra todas las filas de una tabla
-    protected DefaultTableModel vaciar(JTable tabla) {
-        DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
-        modelo.setRowCount(0);
-        return modelo;
-    }
-
-    // ================== VALIDACION CON LOS SET DEL DOMINIO ==================
+    // ================== VALIDACION CON LOS SET DEL MODELO ==================
 
     /**
      * Desvia System.out a un buffer para recoger los mensajes que imprimen
-     * los metodos set mientras se llena un objeto.
+     * los set del modelo y los controladores mientras se llena un objeto.
      */
-    protected void iniciarValidacion() {
-        this.consola = System.out;
-        this.mensajes = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(this.mensajes, true));
+    public static void iniciarValidacion() {
+        consola = System.out;
+        mensajes = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(mensajes, true, StandardCharsets.UTF_8));
     }
 
     /**
@@ -144,52 +50,82 @@ public abstract class FormularioBase extends JInternalFrame implements ActionLis
      * (asi sigue apareciendo en la ventana Output de NetBeans) y retorna solo
      * las lineas de error. Si no hubo errores retorna una cadena vacia.
      */
-    protected String terminarValidacion() {
+    public static String terminarValidacion() {
         System.out.flush();
-        System.setOut(this.consola);
-        String texto = this.mensajes.toString();
+        System.setOut(consola);
+        String texto = mensajes.toString(StandardCharsets.UTF_8);
         System.out.print(texto);
         String errores = "";
         String[] lineas = texto.split("\\R");
         for (int i = 0; i < lineas.length; i++) {
-            if (lineas[i].startsWith("Error") || lineas[i].startsWith("SIN VACANTES")) {
+            if (lineas[i].startsWith("Error")) {
                 errores = errores + lineas[i] + "\n";
             }
         }
         return errores;
     }
 
-    // Igual que leerEntero(Scanner) de la consola: devuelve -1 si no es un numero
-    protected int leerEntero(JTextField caja, String campo) {
+    // Lee un numero entero; si no lo es, imprime el error y devuelve -1
+    public static int leerEntero(JTextField caja, String campo) {
         try {
             return Integer.parseInt(caja.getText().trim());
         } catch (NumberFormatException e) {
-            System.out.println("Error: el campo " + campo + " debe ser un numero entero");
+            System.out.println("Error: el campo " + campo + " debe ser un número entero");
             return -1;
         }
     }
 
-    protected double leerDecimal(JTextField caja, String campo) {
+    // Lee un numero decimal (acepta coma o punto); si no lo es, devuelve -1
+    public static double leerDecimal(JTextField caja, String campo) {
         try {
             return Double.parseDouble(caja.getText().trim().replace(",", "."));
         } catch (NumberFormatException e) {
-            System.out.println("Error: el campo " + campo + " debe ser un numero");
+            System.out.println("Error: el campo " + campo + " debe ser un número");
             return -1;
         }
     }
 
-    // Devuelve null si la fecha no tiene el formato aaaa-mm-dd
-    protected LocalDate leerFecha(JTextField caja, String campo) {
+    // Lee una fecha escrita como dd/mm/aaaa; si esta vacia o mal escrita imprime el error y devuelve null
+    public static LocalDate leerFecha(JTextField caja, String campo) {
+        String texto = caja.getText().trim();
+        if (texto.isEmpty()) {
+            System.out.println("Error: escriba la fecha de " + campo + " (dd/mm/aaaa)");
+            return null;
+        }
         try {
-            return LocalDate.parse(caja.getText().trim());
+            return LocalDate.parse(texto, FORMATO_FECHA);
         } catch (DateTimeParseException e) {
-            System.out.println("Error: el campo " + campo + " debe tener el formato aaaa-mm-dd");
+            System.out.println("Error: la fecha de " + campo + " no es válida, use el formato dd/mm/aaaa");
             return null;
         }
     }
 
+    // Escribe una fecha en la caja de texto con el formato dd/mm/aaaa
+    public static String fecha(LocalDate fecha) {
+        return fecha == null ? "" : fecha.format(FORMATO_FECHA);
+    }
+
+    public static String soles(double monto) {
+        return "S/ " + String.format("%.2f", monto);
+    }
+
+    // ================== TABLAS Y COMBOS ==================
+
+    // Deja la tabla vacia y le pone el ancho a cada columna
+    public static DefaultTableModel prepararTabla(JTable tabla, int... anchos) {
+        tabla.setRowHeight(24);
+        tabla.getTableHeader().setReorderingAllowed(false);
+        tabla.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        for (int i = 0; i < anchos.length && i < tabla.getColumnCount(); i++) {
+            tabla.getColumnModel().getColumn(i).setPreferredWidth(anchos[i]);
+        }
+        DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
+        modelo.setRowCount(0);
+        return modelo;
+    }
+
     // Extrae el codigo de un elemento de lista con forma "EST-001 - Nombre"
-    protected String codigoDe(Object elemento) {
+    public static String codigoDe(Object elemento) {
         if (elemento == null) {
             return "";
         }
@@ -198,22 +134,57 @@ public abstract class FormularioBase extends JInternalFrame implements ActionLis
         return guion > 0 ? texto.substring(0, guion) : texto;
     }
 
-    protected String soles(double monto) {
-        return "S/ " + String.format("%.2f", monto);
+    // Despues de recargar un combo, vuelve a dejar elegido lo que estaba elegido
+    public static void reseleccionar(JComboBox<String> combo, String codigo) {
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            if (codigoDe(combo.getItemAt(i)).equals(codigo)) {
+                combo.setSelectedIndex(i);
+                return;
+            }
+        }
+        if (combo.getItemCount() > 0) {
+            combo.setSelectedIndex(0);
+        }
+    }
+
+    public static String texto(JComboBox<String> combo) {
+        Object elegido = combo.getSelectedItem();
+        return elegido == null ? "" : elegido.toString();
     }
 
     // ================== MENSAJES AL USUARIO ==================
 
-    protected void mostrarError(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje, "Revise los datos", JOptionPane.ERROR_MESSAGE);
+    public static void mostrarError(Component ventana, String mensaje) {
+        Sonido.reproducir("error");
+        JOptionPane.showMessageDialog(ventana, "No se pudo completar la operación:\n\n"
+                + mensaje.trim().replaceAll("(?m)^Error: ", "• "), "Revise los datos", JOptionPane.ERROR_MESSAGE);
     }
 
-    protected void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje, getTitle(), JOptionPane.INFORMATION_MESSAGE);
+    public static void mostrarMensaje(Component ventana, String mensaje) {
+        Sonido.reproducir("exito");
+        JOptionPane.showMessageDialog(ventana, mensaje, "Academia San Fernando", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    protected boolean confirmar(String pregunta) {
-        int respuesta = JOptionPane.showConfirmDialog(this, pregunta, getTitle(), JOptionPane.YES_NO_OPTION);
+    public static boolean confirmar(Component ventana, String pregunta) {
+        int respuesta = JOptionPane.showConfirmDialog(ventana, pregunta, "Confirmar", JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE);
         return respuesta == JOptionPane.YES_OPTION;
+    }
+
+    /**
+     * Logo de la academia a la medida pedida (cabe en un cuadrado de lado x
+     * lado sin deformarse). Todas las ventanas lo leen del mismo archivo,
+     * src/academia/logo.png: para cambiar el logo basta reemplazar ese archivo
+     * por otra imagen PNG con el mismo nombre.
+     */
+    public static ImageIcon logo(int lado) {
+        ImageIcon original = new ImageIcon(FormularioBase.class.getResource("/academia/logo.png"));
+        int ancho = original.getIconWidth(), alto = original.getIconHeight();
+        if (ancho <= 0 || alto <= 0) {
+            return original;
+        }
+        double escala = Math.min((double) lado / ancho, (double) lado / alto);
+        int w = Math.max(1, (int) Math.round(ancho * escala)), h = Math.max(1, (int) Math.round(alto * escala));
+        return new ImageIcon(original.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH));
     }
 }

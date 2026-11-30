@@ -3,13 +3,16 @@ package academia;
 import java.time.LocalDate;
 
 /**
- * Cuota del cronograma de pago de una matricula (RF-27).
+ * Cuota del cronograma de pago de una matricula.
  *
  * Es una PARTE de la matricula en una relacion de COMPOSICION: la cuota no se
- * crea fuera, la crea la propia Matricula dentro de su metodo
- * generarCronograma(), y si la matricula se anula sus cuotas desaparecen con
+ * crea fuera, la crea la propia Matricula (generarCronograma o
+ * agregarCuotaGuardada), y si la matricula se anula sus cuotas desaparecen con
  * ella. Por eso el constructor no es publico: solo las clases del paquete
- * academia pueden usarlo, y la unica que lo hace es Matricula.
+ * el paquete academia pueden usarlo, y la unica que lo hace es Matricula.
+ *
+ * En la base de datos la tabla cuota tiene ON DELETE CASCADE hacia matricula:
+ * al borrar la matricula se borran sus cuotas.
  *
  * Una matricula al CONTADO tiene una sola cuota; una FRACCIONADA tiene 2, 3 o 4.
  *
