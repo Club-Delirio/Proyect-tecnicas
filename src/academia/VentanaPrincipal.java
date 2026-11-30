@@ -1,267 +1,438 @@
 package academia;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.beans.PropertyVetoException;
-import javax.swing.BorderFactory;
-import javax.swing.JDesktopPane;
-import javax.swing.JFrame;
+import java.io.File;
+import javax.swing.JFileChooser;
 import javax.swing.JInternalFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
-import javax.swing.UIManager;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
- * Ventana principal de la interfaz grafica (RF-43).
- *
- * Sigue el esquema de la clase 12: un JFrame con una barra de menu
- * (JMenuBar, JMenu, JMenuItem) y un JDesktopPane llamado escritorio donde se
- * abren las ventanas internas. Cada opcion del menu crea el formulario, lo
- * agrega al escritorio y lo muestra con show().
- *
- * Esta ventana crea los cuatro controladores y los comparte con todos los
- * formularios: cada formulario recibe la ventana principal ya creada.
- *
- * Al abrirse recupera los archivos sin que el usuario lo pida (RF-40).
+ * Ventana principal (JFrame) hecha con el editor de formularios de NetBeans:
+ * barra de menu (JMenuBar), encabezado con el logo y un JDesktopPane
+ * "escritorio" donde se abren las ventanas internas (JInternalFrame) de cada
+ * modulo. Tambien guarda los controladores que usan las demas ventanas.
  *
  * @author Cachi Tantalean, Anderson Alexis
  * @author Chuquimango Verastegui, Jhocep Jhanpier
  * @author Rodrigo Ortiz, Sumil Arturo
  * @author Rojas Valdivia, Jhann Frank
  */
-public class VentanaPrincipal extends JFrame implements ActionListener {
+public class VentanaPrincipal extends javax.swing.JFrame {
     private PersonaController personas = new PersonaController();
     private CicloController ciclos = new CicloController();
     private MatriculaController matriculas = new MatriculaController();
     private AsistenciaController asistencias = new AsistenciaController();
-    private ArchivoUtil archivo = new ArchivoUtil("datos");
-    private String nombre_campana = "SIN CAMPANA";
-    private double desc_campana = 0;
-
-    private JDesktopPane escritorio;
-    private JLabel estado;
-    private JMenuItem itmGuardar, itmRespaldo, itmExportar, itmSalir;
-    private JMenuItem itmCiclos, itmEstudiantes, itmDocentes;
-    private JMenuItem itmMatricula, itmPagos, itmAsistencia;
-    private JMenuItem itmTablero;
 
     public VentanaPrincipal() {
-        componentes();
-        setTitle("Academia Preuniversitaria San Fernando — Matrícula y control de asistencia");
-        setSize(1240, 780);
-        setLocationRelativeTo(null); // centrar
-        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-        // Adaptador: solo se programa el evento que interesa, cerrar la ventana
-        addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                salir();
-            }
-        });
-        setVisible(true);
-        cargarAlIniciar();
-    }
-
-    private void componentes() {
-        JMenuBar barra = new JMenuBar();
-
-        JMenu mnuArchivo = new JMenu("Archivo");
-        itmGuardar = opcion(mnuArchivo, "Guardar datos");
-        itmRespaldo = opcion(mnuArchivo, "Crear copia de respaldo");
-        itmExportar = opcion(mnuArchivo, "Exportar matrículas a CSV");
-        mnuArchivo.addSeparator();
-        itmSalir = opcion(mnuArchivo, "Salir");
-
-        JMenu mnuDatos = new JMenu("Datos básicos");
-        itmCiclos = opcion(mnuDatos, "Ciclos y cursos");
-        itmEstudiantes = opcion(mnuDatos, "Estudiantes");
-        itmDocentes = opcion(mnuDatos, "Docentes");
-
-        JMenu mnuProcesos = new JMenu("Procesos");
-        itmMatricula = opcion(mnuProcesos, "Matrícula y cotización");
-        itmPagos = opcion(mnuProcesos, "Pagos y anulaciones");
-        itmAsistencia = opcion(mnuProcesos, "Control de asistencia");
-
-        JMenu mnuReportes = new JMenu("Reportes");
-        itmTablero = opcion(mnuReportes, "Tablero del periodo");
-
-        barra.add(mnuArchivo);
-        barra.add(mnuDatos);
-        barra.add(mnuProcesos);
-        barra.add(mnuReportes);
-        setJMenuBar(barra);
-
-        escritorio = new JDesktopPane();
-        escritorio.setBackground(new Color(44, 62, 80));
-        estado = new JLabel(" ");
-        estado.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
-
-        setLayout(new BorderLayout()); // escritorio al centro y barra de estado abajo
-        add(escritorio, BorderLayout.CENTER);
-        add(estado, BorderLayout.SOUTH);
-    }
-
-    // Crea una opcion de menu y le asigna esta ventana como oyente
-    private JMenuItem opcion(JMenu menu, String texto) {
-        JMenuItem item = new JMenuItem(texto);
-        item.addActionListener(this);
-        menu.add(item);
-        return item;
-    }
-
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        if (e.getSource().equals(itmCiclos)) {
-            abrir(new FrmCiclos(this));
-        } else if (e.getSource().equals(itmEstudiantes)) {
-            abrir(new FrmEstudiantes(this));
-        } else if (e.getSource().equals(itmDocentes)) {
-            abrir(new FrmDocentes(this));
-        } else if (e.getSource().equals(itmMatricula)) {
-            abrir(new FrmMatricula(this));
-        } else if (e.getSource().equals(itmPagos)) {
-            abrir(new FrmPagos(this));
-        } else if (e.getSource().equals(itmAsistencia)) {
-            abrir(new FrmAsistencia(this));
-        } else if (e.getSource().equals(itmTablero)) {
-            abrir(new FrmTablero(this));
-        } else if (e.getSource().equals(itmGuardar)) {
-            guardar();
-            JOptionPane.showMessageDialog(this, "Datos guardados en la carpeta " + archivo.getCarpeta());
-        } else if (e.getSource().equals(itmRespaldo)) {
-            crearRespaldo();
-        } else if (e.getSource().equals(itmExportar)) {
-            AcademiaSanFernando.exportarReporteMatriculas(archivo, matriculas);
-            JOptionPane.showMessageDialog(this, "Historial exportado a " + archivo.rutaDe("reporte_matriculas.csv"));
-        } else if (e.getSource().equals(itmSalir)) {
-            salir();
-        }
+        initComponents();
+        // El logo sale de src/academia/logo.png (cambiarlo = reemplazar ese archivo)
+        lblLogo.setText("");
+        lblLogo.setIcon(FormularioBase.logo(44));
+        setIconImage(FormularioBase.logo(64).getImage());
     }
 
     /**
-     * Abre un formulario en el escritorio, como en la clase 12:
-     * se crea la instancia, se agrega al escritorio y se muestra.
-     * Si ya habia uno abierto del mismo tipo, solo se trae al frente.
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
      */
-    public void abrir(FormularioBase formulario) {
-        JInternalFrame[] abiertas = escritorio.getAllFrames();
-        for (int i = 0; i < abiertas.length; i++) {
-            if (abiertas[i].getClass().equals(formulario.getClass())) {
-                ((FormularioBase) abiertas[i]).refrescar();
-                abiertas[i].toFront();
-                seleccionar(abiertas[i]);
-                return;
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        pnlEncabezado = new javax.swing.JPanel();
+        lblLogo = new javax.swing.JLabel();
+        lblTitulo = new javax.swing.JLabel();
+        lblSubtitulo = new javax.swing.JLabel();
+        escritorio = new javax.swing.JDesktopPane();
+        lblEstado = new javax.swing.JLabel();
+        mnbPrincipal = new javax.swing.JMenuBar();
+        mnuArchivo = new javax.swing.JMenu();
+        mniInicio = new javax.swing.JMenuItem();
+        mniExportar = new javax.swing.JMenuItem();
+        jSeparator1 = new javax.swing.JPopupMenu.Separator();
+        mniSalir = new javax.swing.JMenuItem();
+        mnuDatos = new javax.swing.JMenu();
+        mniCiclos = new javax.swing.JMenuItem();
+        mniEstudiantes = new javax.swing.JMenuItem();
+        mniDocentes = new javax.swing.JMenuItem();
+        mnuProcesos = new javax.swing.JMenu();
+        mniMatricula = new javax.swing.JMenuItem();
+        mniPagos = new javax.swing.JMenuItem();
+        mniAsistencia = new javax.swing.JMenuItem();
+        mnuReportes = new javax.swing.JMenu();
+        mniReportes = new javax.swing.JMenuItem();
+        mnuAyuda = new javax.swing.JMenu();
+        mniAcercaDe = new javax.swing.JMenuItem();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        setTitle("Academia Preuniversitaria San Fernando — Matrícula, pagos y asistencia");
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent evt) {
+                formWindowClosing(evt);
             }
-        }
-        escritorio.add(formulario);
-        formulario.setLocation(20 + 30 * abiertas.length, 20 + 30 * abiertas.length);
-        formulario.show();
-        seleccionar(formulario);
+        });
+        getContentPane().setLayout(null);
+
+        pnlEncabezado.setBackground(new java.awt.Color(31, 56, 100));
+        pnlEncabezado.setLayout(null);
+
+        lblLogo.setForeground(new java.awt.Color(255, 255, 255));
+        lblLogo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblLogo.setText("Logo");
+        pnlEncabezado.add(lblLogo);
+        lblLogo.setBounds(12, 3, 44, 44);
+
+        lblTitulo.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblTitulo.setForeground(new java.awt.Color(255, 255, 255));
+        lblTitulo.setText("Academia Preuniversitaria San Fernando");
+        pnlEncabezado.add(lblTitulo);
+        lblTitulo.setBounds(66, 4, 520, 26);
+
+        lblSubtitulo.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblSubtitulo.setForeground(new java.awt.Color(244, 196, 48));
+        lblSubtitulo.setText("Exclusivo a Medicina · Cajamarca  —  Sistema de matrícula, pagos y control de asistencia");
+        pnlEncabezado.add(lblSubtitulo);
+        lblSubtitulo.setBounds(66, 28, 900, 18);
+
+        getContentPane().add(pnlEncabezado);
+        pnlEncabezado.setBounds(0, 0, 1240, 50);
+
+        escritorio.setBackground(new java.awt.Color(232, 236, 243));
+        escritorio.setLayout(null);
+
+        getContentPane().add(escritorio);
+        escritorio.setBounds(0, 50, 1240, 652);
+
+        lblEstado.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        lblEstado.setForeground(new java.awt.Color(90, 100, 120));
+        lblEstado.setText("Listo");
+        getContentPane().add(lblEstado);
+        lblEstado.setBounds(10, 703, 1220, 22);
+
+        mnuArchivo.setText("Archivo");
+
+        mniInicio.setText("Inicio");
+        mniInicio.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniInicioActionPerformed(evt);
+            }
+        });
+        mnuArchivo.add(mniInicio);
+
+        mniExportar.setText("Exportar matrículas a CSV...");
+        mniExportar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniExportarActionPerformed(evt);
+            }
+        });
+        mnuArchivo.add(mniExportar);
+        mnuArchivo.add(jSeparator1);
+
+        mniSalir.setText("Salir");
+        mniSalir.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniSalirActionPerformed(evt);
+            }
+        });
+        mnuArchivo.add(mniSalir);
+
+        mnbPrincipal.add(mnuArchivo);
+
+        mnuDatos.setText("Datos básicos");
+
+        mniCiclos.setText("Ciclos");
+        mniCiclos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniCiclosActionPerformed(evt);
+            }
+        });
+        mnuDatos.add(mniCiclos);
+
+        mniEstudiantes.setText("Estudiantes");
+        mniEstudiantes.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniEstudiantesActionPerformed(evt);
+            }
+        });
+        mnuDatos.add(mniEstudiantes);
+
+        mniDocentes.setText("Docentes");
+        mniDocentes.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniDocentesActionPerformed(evt);
+            }
+        });
+        mnuDatos.add(mniDocentes);
+
+        mnbPrincipal.add(mnuDatos);
+
+        mnuProcesos.setText("Procesos");
+
+        mniMatricula.setText("Matrícula y cotización");
+        mniMatricula.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniMatriculaActionPerformed(evt);
+            }
+        });
+        mnuProcesos.add(mniMatricula);
+
+        mniPagos.setText("Pagos y anulaciones");
+        mniPagos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniPagosActionPerformed(evt);
+            }
+        });
+        mnuProcesos.add(mniPagos);
+
+        mniAsistencia.setText("Control de asistencia");
+        mniAsistencia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniAsistenciaActionPerformed(evt);
+            }
+        });
+        mnuProcesos.add(mniAsistencia);
+
+        mnbPrincipal.add(mnuProcesos);
+
+        mnuReportes.setText("Reportes");
+
+        mniReportes.setText("Tablero y gráficos");
+        mniReportes.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniReportesActionPerformed(evt);
+            }
+        });
+        mnuReportes.add(mniReportes);
+
+        mnbPrincipal.add(mnuReportes);
+
+        mnuAyuda.setText("Ayuda");
+
+        mniAcercaDe.setText("Acerca de");
+        mniAcercaDe.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniAcercaDeActionPerformed(evt);
+            }
+        });
+        mnuAyuda.add(mniAcercaDe);
+
+        mnbPrincipal.add(mnuAyuda);
+
+        setJMenuBar(mnbPrincipal);
+
+        setSize(new java.awt.Dimension(1256, 786));
+        setLocationRelativeTo(null);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
+        salir();
+    }//GEN-LAST:event_formWindowClosing
+
+    private void mniInicioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniInicioActionPerformed
+        abrirInicio();
+    }//GEN-LAST:event_mniInicioActionPerformed
+
+    private void mniExportarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportarActionPerformed
+        exportarCSV();
+    }//GEN-LAST:event_mniExportarActionPerformed
+
+    private void mniSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniSalirActionPerformed
+        salir();
+    }//GEN-LAST:event_mniSalirActionPerformed
+
+    private void mniCiclosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniCiclosActionPerformed
+        abrirCiclos();
+    }//GEN-LAST:event_mniCiclosActionPerformed
+
+    private void mniEstudiantesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniEstudiantesActionPerformed
+        abrirEstudiantes();
+    }//GEN-LAST:event_mniEstudiantesActionPerformed
+
+    private void mniDocentesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniDocentesActionPerformed
+        abrirDocentes();
+    }//GEN-LAST:event_mniDocentesActionPerformed
+
+    private void mniMatriculaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniMatriculaActionPerformed
+        abrirMatricula();
+    }//GEN-LAST:event_mniMatriculaActionPerformed
+
+    private void mniPagosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPagosActionPerformed
+        abrirPagos();
+    }//GEN-LAST:event_mniPagosActionPerformed
+
+    private void mniAsistenciaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniAsistenciaActionPerformed
+        abrirAsistencia();
+    }//GEN-LAST:event_mniAsistenciaActionPerformed
+
+    private void mniReportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniReportesActionPerformed
+        abrirReportes();
+    }//GEN-LAST:event_mniReportesActionPerformed
+
+    private void mniAcercaDeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniAcercaDeActionPerformed
+        acercaDe();
+    }//GEN-LAST:event_mniAcercaDeActionPerformed
+    // ============ OPCIONES DEL MENU Y BOTONES DE INICIO ============
+
+    public void abrirInicio() {
+        this.abrir(FrmInicio.class);
     }
 
-    private void seleccionar(JInternalFrame ventana) {
+    public void abrirCiclos() {
+        this.abrir(FrmCiclos.class);
+    }
+
+    public void abrirEstudiantes() {
+        this.abrir(FrmEstudiantes.class);
+    }
+
+    public void abrirDocentes() {
+        this.abrir(FrmDocentes.class);
+    }
+
+    public void abrirMatricula() {
+        this.abrir(FrmMatricula.class);
+    }
+
+    public void abrirPagos() {
+        this.abrir(FrmPagos.class);
+    }
+
+    public void abrirAsistencia() {
+        this.abrir(FrmAsistencia.class);
+    }
+
+    public void abrirReportes() {
+        this.abrir(FrmReportes.class);
+    }
+
+    /**
+     * Abre una ventana interna en el escritorio. Si ya estaba abierta solo la
+     * pone al frente y la refresca; si no, la crea (new), la agrega al
+     * escritorio con escritorio.add(f) y la muestra.
+     */
+    public JInternalFrame abrir(Class<? extends JInternalFrame> clase) {
+        for (JInternalFrame f : escritorio.getAllFrames()) {
+            if (f.getClass() == clase) {
+                this.mostrar(f);
+                if (f instanceof Refrescable) {
+                    ((Refrescable) f).refrescar();
+                }
+                return f;
+            }
+        }
+        JInternalFrame f;
+        if (clase == FrmInicio.class) {
+            f = new FrmInicio(this);
+        } else if (clase == FrmCiclos.class) {
+            f = new FrmCiclos(this);
+        } else if (clase == FrmEstudiantes.class) {
+            f = new FrmEstudiantes(this);
+        } else if (clase == FrmDocentes.class) {
+            f = new FrmDocentes(this);
+        } else if (clase == FrmMatricula.class) {
+            f = new FrmMatricula(this);
+        } else if (clase == FrmPagos.class) {
+            f = new FrmPagos(this);
+        } else if (clase == FrmAsistencia.class) {
+            f = new FrmAsistencia(this);
+        } else {
+            f = new FrmReportes(this);
+        }
+        escritorio.add(f);
+        if (f instanceof Refrescable) {
+            ((Refrescable) f).refrescar();
+        }
+        this.mostrar(f);
+        lblEstado.setText("Módulo abierto: " + f.getTitle());
+        return f;
+    }
+
+    private void mostrar(JInternalFrame f) {
+        f.setVisible(true);
+        f.toFront();
         try {
-            ventana.setSelected(true);
+            f.setIcon(false);
+            f.setSelected(true);
         } catch (PropertyVetoException e) {
-            System.out.println("Aviso: no se pudo seleccionar la ventana " + ventana.getTitle());
+            System.out.println("Aviso: " + e.getMessage());
         }
     }
 
-    // Despues de un cambio, todas las ventanas abiertas vuelven a leer los datos
+    // Despues de un cambio, todas las ventanas abiertas vuelven a leer la base de datos
     public void refrescarTodo() {
-        JInternalFrame[] abiertas = escritorio.getAllFrames();
-        for (int i = 0; i < abiertas.length; i++) {
-            ((FormularioBase) abiertas[i]).refrescar();
-        }
-        actualizarEstado();
-    }
-
-    public void actualizarEstado() {
-        estado.setText("Campaña: " + nombre_campana + " (" + desc_campana + "%)    |    Estudiantes: "
-                + personas.contarEstudiantes() + "    Docentes: " + personas.contarDocentes()
-                + "    Ciclos: " + ciclos.getCantidad() + "    Matrículas: " + matriculas.getCantidad()
-                + "    Asistencias: " + asistencias.getCantidad() + "    |    Datos en: " + archivo.getCarpeta());
-    }
-
-    // ================== ARCHIVOS ==================
-
-    // RF-40: al abrir el programa se recuperan los archivos sin que el usuario lo pida
-    private void cargarAlIniciar() {
-        if (archivo.existeArchivo("ciclos.txt") || archivo.existeArchivo("personas.txt")) {
-            AcademiaSanFernando.cargarCiclos(archivo, ciclos);
-            AcademiaSanFernando.cargarPersonas(archivo, personas);
-            AcademiaSanFernando.cargarMatriculas(archivo, personas, ciclos, matriculas);
-            AcademiaSanFernando.cargarCuotas(archivo, matriculas);
-            AcademiaSanFernando.cargarAsistencias(archivo, personas, ciclos, asistencias);
-        } else {
-            int respuesta = JOptionPane.showConfirmDialog(this,
-                    "Todavía no hay datos guardados.\n¿Desea cargar los datos de prueba?",
-                    "Primer inicio", JOptionPane.YES_NO_OPTION);
-            if (respuesta == JOptionPane.YES_OPTION) {
-                AcademiaSanFernando.cargarDatosDePrueba(personas, ciclos, matriculas, asistencias);
+        for (JInternalFrame f : escritorio.getAllFrames()) {
+            if (f instanceof Refrescable) {
+                ((Refrescable) f).refrescar(); // polimorfismo por interfaz
             }
         }
-        actualizarEstado();
+        this.refrescarEstado();
     }
 
-    public void guardar() {
-        AcademiaSanFernando.guardarTodo(archivo, personas, ciclos, matriculas, asistencias);
+    public void refrescarEstado() {
+        lblEstado.setText("Conectado a academia_san_fernando (MySQL)  |  "
+                + personas.contarEstudiantes() + " estudiantes  |  " + matriculas.getCantidad()
+                + " matrículas  |  Campaña vigente: " + matriculas.obtenerCampanaVigente());
     }
 
-    // RF-41: guarda primero y luego copia los archivos a una carpeta con fecha y hora
-    private void crearRespaldo() {
-        guardar();
-        String carpeta = archivo.crearRespaldo();
-        if (carpeta == null) {
-            JOptionPane.showMessageDialog(this, "No había archivos que respaldar", "Respaldo",
-                    JOptionPane.ERROR_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(this, "Copia de respaldo creada en:\n" + carpeta);
+    // ============ MENU ARCHIVO Y AYUDA ============
+
+    // Exporta el historial de matriculas a un CSV (se abre en Excel)
+    public void exportarCSV() {
+        File archivo = elegirArchivoCSV(this);
+        if (archivo == null) {
+            return;
+        }
+        boolean guardado = ReporteCSV.exportar(matriculas.listarMatriculas(), ReporteCSV.CABECERA_MATRICULAS, archivo);
+        if (guardado) {
+            FormularioBase.mostrarMensaje(this, "Reporte guardado en:\n" + archivo.getAbsolutePath());
+            lblEstado.setText("Reporte guardado en " + archivo.getAbsolutePath());
         }
     }
 
-    private void salir() {
-        int respuesta = JOptionPane.showConfirmDialog(this, "¿Desea guardar los cambios antes de salir?",
-                "Salir", JOptionPane.YES_NO_CANCEL_OPTION);
-        if (respuesta == JOptionPane.YES_OPTION) {
-            guardar();
+    // Ventana para elegir donde guardar el CSV (la usa tambien Reportes)
+    public static File elegirArchivoCSV(java.awt.Component padre) {
+        JFileChooser selector = new JFileChooser();
+        selector.setDialogTitle("Guardar reporte de matrículas");
+        selector.setFileFilter(new FileNameExtensionFilter("Archivo CSV", "csv"));
+        selector.setSelectedFile(new File("reporte_matriculas.csv"));
+        if (selector.showSaveDialog(padre) != JFileChooser.APPROVE_OPTION) {
+            return null;
+        }
+        File archivo = selector.getSelectedFile();
+        if (!archivo.getName().toLowerCase().endsWith(".csv")) {
+            archivo = new File(archivo.getAbsolutePath() + ".csv");
+        }
+        return archivo;
+    }
+
+    // Pregunta antes de cerrar; los datos ya estan guardados en la base de datos
+    public void salir() {
+        if (FormularioBase.confirmar(this, "¿Desea salir del sistema?\n"
+                + "Todos los cambios ya están guardados en la base de datos.")) {
             System.exit(0);
-        } else if (respuesta == JOptionPane.NO_OPTION) {
-            System.exit(0);
         }
     }
 
-    // ================== CAMPANA DE DESCUENTO (RF-22) ==================
-
-    // Misma regla que la consola: el descuento de campana va de 0 a 25%
-    public boolean setCampana(String nombre, double descuento) {
-        if (nombre == null || nombre.trim().length() < 3) {
-            System.out.println("Error: el nombre de la campana debe tener al menos 3 caracteres");
-            return false;
-        }
-        if (descuento < 0 || descuento > 25) {
-            System.out.println("Error: el descuento debe estar entre 0 y 25%");
-            return false;
-        }
-        this.nombre_campana = nombre.trim().toUpperCase();
-        this.desc_campana = descuento;
-        actualizarEstado();
-        return true;
+    public void acercaDe() {
+        JOptionPane.showMessageDialog(this, "Academia Preuniversitaria San Fernando\n"
+                + "Exclusivo a Medicina — Cajamarca\n"
+                + "Sistema de matrícula, pagos y asistencia\n\n"
+                + "Técnicas de Programación Orientada a Objetos - UPN 2026-2\n"
+                + "Java 21 + Swing (formularios de NetBeans) + JavaFX (gráficos y sonido)\n"
+                + "Base de datos MySQL (XAMPP) con JDBC\n\n"
+                + "Cachi Tantaleán, Anderson Alexis\n"
+                + "Chuquimango Verástegui, Jhocep Jhanpier\n"
+                + "Rodrigo Ortiz, Sumil Arturo\n"
+                + "Rojas Valdivia, Jhann Frank", "Acerca de", JOptionPane.INFORMATION_MESSAGE,
+                FormularioBase.logo(80));
     }
 
-    public String getNombre_campana() {
-        return nombre_campana;
-    }
+    // ============ ACCESO PARA LAS OTRAS VENTANAS ============
 
-    public double getDesc_campana() {
-        return desc_campana;
+    public void setEstado(String texto) {
+        lblEstado.setText(texto);
     }
 
     public PersonaController getPersonas() {
@@ -280,27 +451,30 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
         return asistencias;
     }
 
-    public ArchivoUtil getArchivo() {
-        return archivo;
-    }
-
-    public static void main(String[] args) {
-        // Apariencia Nimbus, la misma que usa NetBeans en los JFrame Form
-        try {
-            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (Exception e) {
-            System.out.println("Aviso: se usa la apariencia por defecto");
-        }
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                new VentanaPrincipal();
-            }
-        });
-    }
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JDesktopPane escritorio;
+    private javax.swing.JPopupMenu.Separator jSeparator1;
+    private javax.swing.JLabel lblEstado;
+    private javax.swing.JLabel lblLogo;
+    private javax.swing.JLabel lblSubtitulo;
+    private javax.swing.JLabel lblTitulo;
+    private javax.swing.JMenuBar mnbPrincipal;
+    private javax.swing.JMenuItem mniAcercaDe;
+    private javax.swing.JMenuItem mniAsistencia;
+    private javax.swing.JMenuItem mniCiclos;
+    private javax.swing.JMenuItem mniDocentes;
+    private javax.swing.JMenuItem mniEstudiantes;
+    private javax.swing.JMenuItem mniExportar;
+    private javax.swing.JMenuItem mniInicio;
+    private javax.swing.JMenuItem mniMatricula;
+    private javax.swing.JMenuItem mniPagos;
+    private javax.swing.JMenuItem mniReportes;
+    private javax.swing.JMenuItem mniSalir;
+    private javax.swing.JMenu mnuArchivo;
+    private javax.swing.JMenu mnuAyuda;
+    private javax.swing.JMenu mnuDatos;
+    private javax.swing.JMenu mnuProcesos;
+    private javax.swing.JMenu mnuReportes;
+    private javax.swing.JPanel pnlEncabezado;
+    // End of variables declaration//GEN-END:variables
 }

@@ -4,7 +4,7 @@
 **Curso:** Técnicas de Programación Orientada a Objetos (SIST1202A) — UPN Cajamarca, 2026-2
 **Equipo:** Cachi Tantaleán Anderson Alexis · Chuquimango Verástegui Jhocep Jhanpier · Rodrigo Ortiz Sumil Arturo · Rojas Valdivia Jhann Frank
 **Repositorio:** `Club-Delirio/Proyect-tecnicas` · **Paquete:** `academia`  
-**Última actualización:** semana 13 — 22 requerimientos implementados: los 15 de las semanas 7 a 11 (consola) y 7 nuevos de las semanas 12 y 13, con la interfaz gráfica en Swing.
+**Última actualización:** semana 16 (proyecto final) — 28 requerimientos implementados de un catálogo de 50. El sistema final usa Java 21, interfaz Swing hecha con el diseñador de formularios de NetBeans (gráficos con JavaFX) y base de datos MySQL con JDBC.
 
 ---
 
@@ -17,7 +17,8 @@
 | **Prioridad Media** | Agrega valor relevante, pero el sistema opera sin él. |
 | **Prioridad Baja** | Mejora la experiencia o la presentación de la información. |
 | **Implementado** | Codificado en Java, compilado y verificado en esta entrega. |
-| **Pendiente** | Documentado y con criterios de aceptación definidos, previsto para las entregas siguientes. |
+| **Reemplazado** | Requerimiento de una entrega anterior que la versión final resuelve de otra forma (se explica en su fila). |
+| **Pendiente** | Documentado y con criterios de aceptación definidos; queda fuera del alcance del proyecto final. |
 | **Evidencia** | Captura de la carpeta `evidencias/` que muestra el criterio cumplido en la ejecución. |
 
 Los criterios de aceptación se redactan en el formato **Dado / Cuando / Entonces**. Cada criterio describe una condición verificable: o se cumple o no se cumple, sin interpretación intermedia.
@@ -28,15 +29,15 @@ Los criterios de aceptación se redactan en el formato **Dado / Cuando / Entonce
 
 | Módulo | Códigos | Total | Implementados | Pendientes |
 |---|---|---|---|---|
-| M1. Oferta académica | RF-01 a RF-08 | 8 | 3 | 5 |
-| M2. Plana docente | RF-09 a RF-14 | 6 | 1 | 5 |
-| M3. Estudiantes | RF-15 a RF-21 | 7 | 4 | 3 |
+| M1. Oferta académica | RF-01 a RF-08, RF-48 | 9 | 5 | 4 |
+| M2. Plana docente | RF-09 a RF-14, RF-47 | 7 | 2 | 5 |
+| M3. Estudiantes | RF-15 a RF-21, RF-46 | 8 | 5 | 3 |
 | M4. Matrícula y pagos | RF-22 a RF-30 | 9 | 6 | 3 |
-| M5. Control de asistencia | RF-31 a RF-34 | 4 | 1 | 3 |
-| M6. Reportes y persistencia | RF-35 a RF-45 | 11 | 7 | 4 |
-| **Total** | **RF-01 a RF-45** | **45** | **22** | **23** |
+| M5. Control de asistencia | RF-31 a RF-34, RF-50 | 5 | 2 | 3 |
+| M6. Reportes, persistencia e interfaz | RF-35 a RF-45, RF-49 | 12 | 8 (+1 reemplazado) | 3 |
+| **Total** | **RF-01 a RF-50** | **50** | **28** | **21** |
 
-Los 45 requerimientos tienen en total **192 criterios de aceptación** documentados en la sección 4.
+RF-46 a RF-50 se agregaron en el proyecto final (los códigos no se reutilizan, por eso van al final de la numeración). Los 45 requerimientos originales tienen **192 criterios de aceptación** en la sección 4 (197 con los cinco del apoderado que se agregaron a RF-15 en el proyecto final); los escenarios verificados sobre la versión final (94, en 23 historias) están en `docs/Plantilla Historias Usuario_.xlsx`.
 
 ---
 
@@ -46,14 +47,15 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 
 | Código | Requerimiento | Prioridad | Estado |
 |---|---|---|---|
-| RF-01 | Registrar en la oferta un ciclo regular o un curso intensivo, con los datos comunes y los que son propios de su tipo. | Alta | Implementado |
-| RF-02 | Impedir que el mismo ciclo o curso se registre dos veces, comparando su código. | Alta | Implementado |
-| RF-03 | Clasificar automáticamente cada ciclo o curso en categoría básica, intermedia o premium según las reglas de su tipo. | Alta | Implementado |
-| RF-04 | Modificar el costo base de un ciclo que todavía tiene vacantes abiertas. | Alta | Pendiente |
+| RF-01 | Registrar en la oferta un ciclo regular o un ciclo intensivo, con los datos comunes y los que son propios de su tipo. | Alta | Implementado |
+| RF-02 | Impedir que el mismo ciclo se registre dos veces, comparando su código. | Alta | Implementado |
+| RF-03 | Clasificar automáticamente cada ciclo en categoría básica, intermedia o premium según las reglas de su tipo. | Alta | Implementado |
+| RF-04 | Modificar el costo base de un ciclo que todavía tiene vacantes abiertas. | Alta | Implementado |
 | RF-05 | Cancelar un ciclo que no alcanzó el mínimo de matriculados, notificando a los inscritos. | Media | Pendiente |
 | RF-06 | Definir el plan de estudios de cada ciclo indicando qué asignaturas lo componen. | Alta | Pendiente |
 | RF-07 | Registrar el horario semanal de cada ciclo, con día y hora de cada sesión. | Alta | Pendiente |
 | RF-08 | Asignar un aula física a cada ciclo presencial y comprobar que su aforo cubra las vacantes. | Media | Pendiente |
+| RF-48 | Eliminar un ciclo registrado por error, solo si no tiene matrículas ni asistencias. | Media | Implementado |
 
 ### M2. Plana docente
 
@@ -65,6 +67,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | RF-12 | Registrar la asistencia del docente a cada sesión dictada. | Alta | Pendiente |
 | RF-13 | Dar de baja a un docente conservando el historial de los ciclos que dictó. | Media | Pendiente |
 | RF-14 | Liquidar y registrar el pago efectivo de la planilla docente de cada periodo. | Alta | Pendiente |
+| RF-47 | Modificar los datos de un docente y eliminarlo solo si no es tutor de ninguna matrícula. | Media | Implementado |
 
 ### M3. Estudiantes
 
@@ -77,6 +80,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | RF-19 | Emitir el carné del estudiante con su código y su fotografía. | Baja | Pendiente |
 | RF-20 | Registrar el resultado del examen de admisión al que postuló el estudiante. | Media | Pendiente |
 | RF-21 | Clasificar a los estudiantes en nuevos y recurrentes según su historial de matrículas. | Media | Implementado |
+| RF-46 | Buscar estudiantes por código, documento, nombre o apellido, modificar sus datos y eliminarlos si no tienen matrículas ni asistencias. | Alta | Implementado |
 
 ### M4. Matrícula y pagos
 
@@ -100,8 +104,9 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | RF-32 | Registrar la asistencia de forma masiva para todos los estudiantes de un ciclo en una sola operación. | Media | Pendiente |
 | RF-33 | Justificar una ausencia adjuntando el documento de sustento del apoderado. | Media | Pendiente |
 | RF-34 | Notificar al apoderado el mismo día en que el estudiante registra una ausencia. | Alta | Pendiente |
+| RF-50 | Eliminar un registro de asistencia equivocado, con confirmación. | Baja | Implementado |
 
-### M6. Reportes y persistencia
+### M6. Reportes, persistencia e interfaz
 
 | Código | Requerimiento | Prioridad | Estado |
 |---|---|---|---|
@@ -109,24 +114,27 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | RF-36 | Emitir el listado de estudiantes y docentes, el historial de matrículas, las estadísticas del periodo, el reporte financiero y el reporte de asistencia con alerta de riesgo. | Alta | Implementado |
 | RF-37 | Mostrar un tablero con los indicadores del periodo: matriculados, ingreso y ocupación. | Media | Implementado |
 | RF-38 | Comparar las matrículas del periodo contra las del periodo anterior. | Media | Pendiente |
-| RF-39 | Guardar la información en archivos de texto, recuperarla al iniciar y exportar el historial de matrículas a un archivo CSV. | Alta | Implementado |
-| RF-40 | Recuperar los archivos de forma automática al abrir el programa, sin que el usuario deba solicitarlo. | Alta | Implementado |
-| RF-41 | Generar una copia de respaldo cuyo nombre incluya la fecha y la hora de creación. | Media | Implementado |
-| RF-42 | Migrar el almacenamiento de archivos de texto a una base de datos relacional. | Alta | Pendiente |
-| RF-43 | Ofrecer una interfaz gráfica de escritorio para el personal de la academia. | Alta | Implementado |
+| RF-39 | Guardar la información en archivos de texto, recuperarla al iniciar y exportar el historial de matrículas a un archivo CSV. | Alta | Implementado (exporta a CSV; el guardado en archivos de texto se reemplazó por la base de datos, RF-42) |
+| RF-40 | Recuperar los archivos de forma automática al abrir el programa, sin que el usuario deba solicitarlo. | Alta | Implementado (al abrir, los datos se leen de MySQL) |
+| RF-41 | Generar una copia de respaldo cuyo nombre incluya la fecha y la hora de creación. | Media | Reemplazado (el respaldo se hace con mysqldump o phpMyAdmin; ver el manual de instalación) |
+| RF-42 | Migrar el almacenamiento de archivos de texto a una base de datos relacional. | Alta | Implementado (MySQL con JDBC) |
+| RF-43 | Ofrecer una interfaz gráfica de escritorio para el personal de la academia. | Alta | Implementado (formularios Swing del diseñador de NetBeans, con gráficos JavaFX) |
 | RF-44 | Controlar el acceso con usuario, contraseña y perfil diferenciado por cargo. | Alta | Pendiente |
 | RF-45 | Registrar en una bitácora quién hizo cada matrícula, anulación y cambio de costo. | Media | Pendiente |
+| RF-49 | Mostrar gráficos de barras y circular con las matrículas, vacantes e ingresos por ciclo y la forma de pago. | Media | Implementado |
 
 ---
 
 ## 4. Criterios de aceptación
 
-### RF-01 — Registrar un ciclo o curso en la oferta · **Implementado**
+> Estos criterios se redactaron entre las semanas 9 y 13, cuando el programa guardaba en archivos de texto. Para la versión final (JavaFX + MySQL) los escenarios verificados, con su evidencia, están en `docs/Plantilla Historias Usuario_.xlsx`. RF-46 a RF-50 solo tienen sus escenarios en esa plantilla.
+
+### RF-01 — Registrar un ciclo en la oferta · **Implementado**
 
 | # | Criterio | Dado | Cuando | Entonces |
 |---|---|---|---|---|
 | 1.1 | Alta de un ciclo regular | El operador elige el tipo `CICLO` | Se crea el objeto y se le asignan sus datos | Se instancia un `CicloRegular` y se guarda en la colección de `Ciclo` por upcasting |
-| 1.2 | Alta de un curso intensivo | El operador elige el tipo `CURSO` | Se crea el objeto y se le asignan sus datos | Se instancia un `CursoIntensivo` y se guarda en la misma colección |
+| 1.2 | Alta de un ciclo intensivo | El operador elige el tipo `CURSO` | Se crea el objeto y se le asignan sus datos | Se instancia un `CicloIntensivo` y se guarda en la misma colección |
 | 1.3 | Datos propios del tipo | El ciclo ya tiene sus datos comunes | El programa comprueba `c instanceof CicloRegular` y hace el downcasting | Al ciclo regular se le piden turno, meses y simulacros; al curso, área, semanas y horas diarias |
 | 1.4 | Código con formato inválido | El código no tiene la forma `CIC-000` ni `CUR-000` | Se invoca `setCodigo()` | Se muestra el formato esperado y el atributo queda sin asignar |
 | 1.5 | Orden de las fechas | Se intenta asignar la fecha de fin sin haber asignado la de inicio | Se invoca `setFec_fin()` | Se muestra `Error: primero debe ingresar la fecha de inicio` |
@@ -139,10 +147,10 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | 1.12 | Entrada no numérica | El operador escribe texto donde se espera un número | `Integer.parseInt()` lanza `NumberFormatException` | `leerEntero()` la captura, muestra el aviso y vuelve a pedir el dato |
 | 1.13 | Fecha mal escrita | La fecha no tiene el formato `aaaa-mm-dd` | `LocalDate.parse()` lanza `DateTimeParseException` | `leerFecha()` la captura y vuelve a pedir la fecha |
 
-**Clases involucradas:** `Ciclo`, `CicloRegular`, `CursoIntensivo`, `AcademiaSanFernando`
+**Clases involucradas:** `Ciclo`, `CicloRegular`, `CicloIntensivo`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`04_registro_ciclo_categoria`](../evidencias/04_registro_ciclo_categoria.png), [`06_validaciones_set`](../evidencias/06_validaciones_set.png)
+**Evidencia:** [`03_ciclo_registrado`](../evidencias/03_ciclo_registrado.png), [`04_ciclo_validaciones`](../evidencias/04_ciclo_validaciones.png)
 ---
 
 ### RF-02 — Impedir el registro duplicado por código · **Implementado**
@@ -157,7 +165,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Ciclo`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`05_codigo_duplicado`](../evidencias/05_codigo_duplicado.png)
+**Evidencia:** [`log_pruebas_bd.txt`](../evidencias/log_pruebas_bd.txt)
 ---
 
 ### RF-03 — Clasificación automática por categoría · **Implementado**
@@ -167,14 +175,14 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | 3.1 | Ciclo regular básico | El costo base del ciclo regular es menor a 600 soles | Se invoca `calcularCategoria()` | Devuelve `BASICO` |
 | 3.2 | Ciclo regular intermedio | El costo base está entre 600 y 1200 soles | Se invoca `calcularCategoria()` | Devuelve `INTERMEDIO` |
 | 3.3 | Ciclo regular premium | El costo base supera los 1200 soles | Se invoca `calcularCategoria()` | Devuelve `PREMIUM` |
-| 3.4 | Curso intensivo por carga horaria | El curso tiene 6 o más horas diarias | Se invoca `calcularCategoria()` | Devuelve `PREMIUM` sin considerar el costo |
-| 3.5 | Curso intensivo por costo | El curso tiene menos de 6 horas diarias | Se invoca `calcularCategoria()` | Clasifica por costo: menos de 400 básico, hasta 900 intermedio, más premium |
+| 3.4 | Ciclo intensivo por carga horaria | El curso tiene 6 o más horas diarias | Se invoca `calcularCategoria()` | Devuelve `PREMIUM` sin considerar el costo |
+| 3.5 | Ciclo intensivo por costo | El curso tiene menos de 6 horas diarias | Se invoca `calcularCategoria()` | Clasifica por costo: menos de 400 básico, hasta 900 intermedio, más premium |
 | 3.6 | Clasificación automática | Se termina de registrar un ciclo | El programa muestra la confirmación | Informa la categoría y el descuento asignados sin que el operador los haya ingresado |
 
-**Clases involucradas:** `Ciclo`, `CicloRegular`, `CursoIntensivo`
+**Clases involucradas:** `Ciclo`, `CicloRegular`, `CicloIntensivo`
 
 
-**Evidencia:** [`04_registro_ciclo_categoria`](../evidencias/04_registro_ciclo_categoria.png), [`03_oferta_por_categoria`](../evidencias/03_oferta_por_categoria.png)
+**Evidencia:** [`03_ciclo_registrado`](../evidencias/03_ciclo_registrado.png), [`05_ciclos_filtro_premium`](../evidencias/05_ciclos_filtro_premium.png)
 ---
 
 ### RF-04 — Modificar el costo base · Pendiente
@@ -241,7 +249,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Persona`, `Docente`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`10_registro_docente`](../evidencias/10_registro_docente.png), [`10b_plana_docente`](../evidencias/10b_plana_docente.png)
+**Evidencia:** [`15_docente_registrado`](../evidencias/15_docente_registrado.png), [`16_docentes_plana`](../evidencias/16_docentes_plana.png)
 ---
 
 ### RF-10 — Asignaturas por especialidad · Pendiente
@@ -300,14 +308,19 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | 15.5 | CE con longitud incorrecta | El tipo es `CE` y el número no tiene 9 dígitos | Se invoca `setNro_doc()` | Se muestra `Error: el CE debe tener 9 digitos` |
 | 15.6 | Código con formato inválido | El código no tiene la forma `EST-000` | Se invoca `setCodigo()` | Se muestra el formato esperado con un ejemplo |
 | 15.7 | Edad fuera del rango del postulante | La fecha de nacimiento da una edad menor a 14 o mayor a 30 | Se invoca `setFec_nacimiento()` | Se muestra el rango permitido y la edad calculada |
-| 15.8 | Menor de edad sin apoderado | La edad calculada es menor a 18 y el apoderado tiene menos de 5 caracteres | Se invoca `setApoderado()` | Se muestra `Error: el postulante es menor de edad, el apoderado es obligatorio` |
+| 15.8 | Menor de edad sin apoderado | La edad calculada es menor a 18 y la sección del apoderado está vacía | Se invoca `setApoderado(null)` | Se muestra `Error: el postulante es menor de edad (15 años), registre los datos de su apoderado` |
 | 15.9 | Teléfono inválido | El teléfono no tiene 9 dígitos o no empieza con 9 | Se invoca `setTelefono()` | Se muestra `Error: el telefono debe tener 9 digitos y empezar con 9` |
 | 15.10 | Nombres con números | Los nombres contienen dígitos | Se invoca `setNombres()` | Se muestra `Error: los nombres solo deben tener letras (minimo 2)` |
+| 15.11 | Datos del apoderado | El estudiante tiene apoderado | Se registra el estudiante | Se guarda un objeto `Apoderado` (hereda de `Persona`) con documento, nombres, apellidos, teléfono, parentesco y correo, en la misma transacción que el estudiante |
+| 15.12 | Parentesco y correo | El parentesco no está en la lista o el correo no tiene la forma `nombre@dominio` | Se invocan `setParentesco()` y `setCorreo()` | Se rechaza el dato con un mensaje que empieza por *Apoderado* |
+| 15.13 | Apoderado compartido | El documento del apoderado ya pertenece a un apoderado (hermanos) | Se registra al segundo estudiante | Se reutiliza el apoderado y se actualizan sus datos; no se crea otra persona |
+| 15.14 | El apoderado es otra persona | El documento del apoderado es el del estudiante o el de un docente | Se registra el estudiante | No se registra y se deshace la transacción |
+| 15.15 | Mayor de edad | El estudiante tiene 18 años o más | Se deja vacía la sección del apoderado | Se registra sin apoderado (`apoderado_id` NULL) |
 
-**Clases involucradas:** `Persona`, `Estudiante`
+**Clases involucradas:** `Persona`, `Estudiante`, `Apoderado`
 
 
-**Evidencia:** [`08_apoderado_obligatorio`](../evidencias/08_apoderado_obligatorio.png), [`09_registro_estudiante`](../evidencias/09_registro_estudiante.png), [`09b_lista_estudiantes`](../evidencias/09b_lista_estudiantes.png)
+**Evidencia:** [`07_estudiante_registrado`](../evidencias/07_estudiante_registrado.png), [`08_estudiante_validaciones`](../evidencias/08_estudiante_validaciones.png), [`09b_apoderado_encontrado`](../evidencias/09b_apoderado_encontrado.png)
 ---
 
 ### RF-16 — Reconocer al estudiante ya registrado · **Implementado**
@@ -322,7 +335,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Estudiante`, `Persona`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`07_estudiante_reconocido`](../evidencias/07_estudiante_reconocido.png)
+**Evidencia:** [`09_estudiante_reconocido`](../evidencias/09_estudiante_reconocido.png)
 ---
 
 ### RF-17 — Historial de matrículas del estudiante · **Implementado**
@@ -337,7 +350,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Estudiante`, `Ciclo`
 
 
-**Evidencia:** [`17b_historial_estudiante`](../evidencias/17b_historial_estudiante.png)
+**Evidencia:** [`06_estudiantes_historial`](../evidencias/06_estudiantes_historial.png)
 ---
 
 ### RF-18 — Resultados de los simulacros · Pendiente
@@ -379,7 +392,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Estudiante`, `FrmEstudiantes`, `FrmTablero`
 
 
-**Evidencia:** [`09b_lista_estudiantes`](../evidencias/09b_lista_estudiantes.png), [`17_estudiante_recurrente`](../evidencias/17_estudiante_recurrente.png), [`17b_historial_estudiante`](../evidencias/17b_historial_estudiante.png), [`28_tablero`](../evidencias/28_tablero.png)
+**Evidencia:** [`06_estudiantes_historial`](../evidencias/06_estudiantes_historial.png), [`20_matricula_registrada`](../evidencias/20_matricula_registrada.png), [`32_reportes_graficos`](../evidencias/32_reportes_graficos.png)
 ---
 
 ### RF-22 — Campaña de descuento y descuento del ciclo · **Implementado**
@@ -390,14 +403,14 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | 22.2 | Descuento fuera de rango | El porcentaje es negativo o mayor a 25 | El bucle `while` valida el valor | Se muestra `Error: el descuento debe estar entre 0 y 25%` y se vuelve a pedir |
 | 22.3 | Sin campaña | No hay campaña vigente | Se omite la configuración | La campaña queda como `SIN CAMPANA` con 0 % de descuento |
 | 22.4 | Descuento del ciclo virtual | El ciclo regular tiene modalidad `VIRTUAL` | Se invoca `calcularDescuento()` | Devuelve 8 % de descuento adicional |
-| 22.5 | Descuento vacacional | El curso intensivo dura 4 semanas o menos | Se invoca `calcularDescuento()` | Devuelve 6 % de descuento adicional |
+| 22.5 | Descuento vacacional | El ciclo intensivo dura 4 semanas o menos | Se invoca `calcularDescuento()` | Devuelve 6 % de descuento adicional |
 | 22.6 | Sin descuento aplicable | El ciclo no cumple ninguna condición | Se invoca `calcularDescuento()` | Devuelve 0 y el precio no se altera por este concepto |
-| 22.7 | Descuento por polimorfismo | La matrícula no sabe si el ciclo es regular o intensivo | `Matricula` invoca `ciclo.calcularDescuento()` | Se ejecuta la versión de `CicloRegular` o la de `CursoIntensivo` según el objeto real |
+| 22.7 | Descuento por polimorfismo | La matrícula no sabe si el ciclo es regular o intensivo | `Matricula` invoca `ciclo.calcularDescuento()` | Se ejecuta la versión de `CicloRegular` o la de `CicloIntensivo` según el objeto real |
 
-**Clases involucradas:** `Ciclo`, `CicloRegular`, `CursoIntensivo`, `Matricula`, `AcademiaSanFernando`
+**Clases involucradas:** `Ciclo`, `CicloRegular`, `CicloIntensivo`, `Matricula`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`11_campana`](../evidencias/11_campana.png), [`12_cotizacion_desglose`](../evidencias/12_cotizacion_desglose.png)
+**Evidencia:** [`17_campana_aplicada`](../evidencias/17_campana_aplicada.png), [`18_cotizacion`](../evidencias/18_cotizacion.png)
 ---
 
 ### RF-23 — Cotizar sin registrar la matrícula · **Implementado**
@@ -414,7 +427,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Matricula`, `Ciclo`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`12_cotizacion_desglose`](../evidencias/12_cotizacion_desglose.png)
+**Evidencia:** [`18_cotizacion`](../evidencias/18_cotizacion.png)
 ---
 
 ### RF-24 — Registrar la matrícula · **Implementado**
@@ -433,7 +446,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Matricula`, `Estudiante`, `Docente`, `Ciclo`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`13_confirmar_matricula`](../evidencias/13_confirmar_matricula.png), [`14_matricula_registrada`](../evidencias/14_matricula_registrada.png)
+**Evidencia:** [`19_confirmar_matricula`](../evidencias/19_confirmar_matricula.png), [`20_matricula_registrada`](../evidencias/20_matricula_registrada.png)
 ---
 
 ### RF-25 — Impedir la matrícula sin vacantes o duplicada · **Implementado**
@@ -448,7 +461,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Ciclo`, `Estudiante`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`15_matricula_duplicada`](../evidencias/15_matricula_duplicada.png), [`16_sin_vacantes`](../evidencias/16_sin_vacantes.png)
+**Evidencia:** [`21_matricula_duplicada`](../evidencias/21_matricula_duplicada.png), [`22_sin_vacantes`](../evidencias/22_sin_vacantes.png)
 ---
 
 ### RF-26 — Comprobante en PDF · Pendiente
@@ -475,7 +488,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Matricula`, `Cuota`, `MatriculaController`, `FrmMatricula`, `FrmPagos`
 
 
-**Evidencia:** [`12_cotizacion_desglose`](../evidencias/12_cotizacion_desglose.png), [`14b_cronograma_creado`](../evidencias/14b_cronograma_creado.png), [`18_cronograma_vencidas`](../evidencias/18_cronograma_vencidas.png), [`19_pago_cuota`](../evidencias/19_pago_cuota.png), [`20_pago_duplicado`](../evidencias/20_pago_duplicado.png)
+**Evidencia:** [`18_cotizacion`](../evidencias/18_cotizacion.png), [`23_pagos_cronograma`](../evidencias/23_pagos_cronograma.png), [`24_pago_registrado`](../evidencias/24_pago_registrado.png), [`25_pago_duplicado`](../evidencias/25_pago_duplicado.png)
 ---
 
 ### RF-28 — Anular una matrícula · **Implementado**
@@ -492,7 +505,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `MatriculaController`, `Matricula`, `Cuota`, `Ciclo`, `Estudiante`, `Docente`, `FrmPagos`
 
 
-**Evidencia:** [`21_anular_con_pago`](../evidencias/21_anular_con_pago.png), [`22_confirmar_anulacion`](../evidencias/22_confirmar_anulacion.png), [`23_anulacion_vacante`](../evidencias/23_anulacion_vacante.png), [`24_ciclo_reabierto`](../evidencias/24_ciclo_reabierto.png)
+**Evidencia:** [`26_anular_con_pagos`](../evidencias/26_anular_con_pagos.png), [`27_confirmar_anulacion`](../evidencias/27_confirmar_anulacion.png), [`28_anulacion_ok`](../evidencias/28_anulacion_ok.png)
 ---
 
 ### RF-29 — Traslado entre ciclos · Pendiente
@@ -529,7 +542,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Asistencia`, `Estudiante`, `Ciclo`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`25_asistencia_registrada`](../evidencias/25_asistencia_registrada.png), [`26_asistencia_duplicada`](../evidencias/26_asistencia_duplicada.png)
+**Evidencia:** [`29_asistencia_registrada`](../evidencias/29_asistencia_registrada.png), [`30_asistencia_duplicada`](../evidencias/30_asistencia_duplicada.png)
 ---
 
 ### RF-32 — Registro masivo de asistencia · Pendiente
@@ -564,14 +577,14 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | # | Criterio | Dado | Cuando | Entonces |
 |---|---|---|---|---|
 | 35.1 | Agrupación correcta | Hay ciclos de las tres categorías | Se muestra la oferta | Cada ciclo aparece bajo el encabezado de la categoría que le corresponde |
-| 35.2 | Reglas visibles | Se muestra la oferta | Se imprime el encabezado | Se explican las reglas de categoría de ciclos regulares y de cursos intensivos |
+| 35.2 | Reglas visibles | Se muestra la oferta | Se imprime el encabezado | Se explican las reglas de categoría de ciclos regulares y de ciclos intensivos |
 | 35.3 | Vacantes y estado | Hay ciclos abiertos y cerrados | Se muestra la oferta | Cada línea indica los matriculados sobre las vacantes y el estado |
 | 35.4 | Categoría sin elementos | No hay ciclos de una categoría | Se muestra la oferta | El encabezado aparece sin elementos debajo, sin lanzar excepción |
 
 **Clases involucradas:** `Ciclo`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`03_oferta_por_categoria`](../evidencias/03_oferta_por_categoria.png)
+**Evidencia:** [`05_ciclos_filtro_premium`](../evidencias/05_ciclos_filtro_premium.png)
 ---
 
 ### RF-36 — Listados, estadísticas y reportes · **Implementado**
@@ -579,7 +592,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | # | Criterio | Dado | Cuando | Entonces |
 |---|---|---|---|---|
 | 36.1 | Listado polimórfico de personas | Hay estudiantes y docentes en la colección de `Persona` | Se recorre invocando `p.verDatos()` | Cada objeto responde con su propia versión: polimorfismo en tiempo de ejecución |
-| 36.2 | Listado polimórfico de ciclos | Hay ciclos regulares y cursos intensivos | Se recorre la colección de `Ciclo` | El ciclo regular muestra turno, meses y simulacros; el curso, área, semanas y horas |
+| 36.2 | Listado polimórfico de ciclos | Hay ciclos regulares y ciclos intensivos | Se recorre la colección de `Ciclo` | El ciclo regular muestra turno, meses y simulacros; el curso, área, semanas y horas |
 | 36.3 | Datos comunes reutilizados | Se muestra cualquier ciclo | La clase hija invoca `verDatosGenerales()` | Los datos comunes se imprimen una sola vez, definidos en la clase abstracta |
 | 36.4 | Historial de matrículas | Hay matrículas registradas | Se muestra el historial | Cada línea trae código, fecha, estudiante, ciclo, forma de pago y precio final |
 | 36.5 | Sin matrículas | No hay matrículas registradas | Se muestra el historial | Se informa `Aun no hay matriculas registradas` y no se calcula el promedio |
@@ -592,7 +605,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `Persona`, `Estudiante`, `Docente`, `Ciclo`, `Matricula`, `Asistencia`, `AcademiaSanFernando`
 
 
-**Evidencia:** [`27_reporte_riesgo`](../evidencias/27_reporte_riesgo.png), [`28_tablero`](../evidencias/28_tablero.png), [`09b_lista_estudiantes`](../evidencias/09b_lista_estudiantes.png), [`10b_plana_docente`](../evidencias/10b_plana_docente.png)
+**Evidencia:** [`31_reporte_asistencia`](../evidencias/31_reporte_asistencia.png), [`32_reportes_graficos`](../evidencias/32_reportes_graficos.png), [`14_estudiantes_buscar`](../evidencias/14_estudiantes_buscar.png), [`16_docentes_plana`](../evidencias/16_docentes_plana.png)
 ---
 
 ### RF-37 — Tablero de indicadores · **Implementado**
@@ -606,7 +619,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `FrmTablero`, `MatriculaController`, `PersonaController`, `AsistenciaController`
 
 
-**Evidencia:** [`28_tablero`](../evidencias/28_tablero.png), [`32_reinicio_recupera`](../evidencias/32_reinicio_recupera.png)
+**Evidencia:** [`01_inicio`](../evidencias/01_inicio.png), [`32_reportes_graficos`](../evidencias/32_reportes_graficos.png)
 ---
 
 ### RF-38 — Comparación entre periodos · Pendiente
@@ -625,13 +638,13 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 | 39.1 | Creación de la carpeta | La carpeta `datos` no existe | Se invoca `guardarLineas()` | La carpeta se crea con `mkdirs()` y se informa su ruta absoluta |
 | 39.2 | Escritura de las cuatro colecciones | Hay ciclos, personas, matrículas y asistencias en memoria | Se invoca `guardarTodo()` | Se generan los cuatro archivos y se informa la cantidad guardada en cada uno |
 | 39.3 | Formato de la línea | Un ciclo regular se serializa | Se invoca `convertirALinea()` | Se devuelve una línea con los campos separados por punto y coma, encabezada por el discriminador `CICLO` |
-| 39.4 | Serialización por polimorfismo | La colección tiene ciclos regulares y cursos intensivos | Se recorre invocando `convertirALinea()` | Cada objeto arma su propia línea sin que el recorrido pregunte su tipo |
+| 39.4 | Serialización por polimorfismo | La colección tiene ciclos regulares y ciclos intensivos | Se recorre invocando `convertirALinea()` | Cada objeto arma su propia línea sin que el recorrido pregunte su tipo |
 | 39.5 | Reutilización de la clase base | Se serializa cualquier ciclo | La clase hija invoca `datosComunesEnLinea()` | Los campos comunes se arman una sola vez, definidos en la clase abstracta |
 | 39.6 | Lectura del archivo | El archivo existe y tiene contenido | Se invoca `leerLineas()` | Se devuelve la lista de líneas no vacías, leídas con `BufferedReader` |
 | 39.7 | Archivo inexistente | El archivo todavía no existe | Se invoca `leerLineas()` | Se muestra el aviso y se devuelve una lista vacía, sin lanzar excepción |
 | 39.8 | Error de entrada y salida | Ocurre un fallo de lectura o escritura | Se produce la `IOException` | Se captura en el `catch`, se muestra el mensaje y el `finally` cierra el flujo |
 | 39.9 | Cierre garantizado | La operación termina con o sin error | Se ejecuta el bloque `finally` | El flujo se cierra y se imprime `[Operacion de lectura finalizada]` o su equivalente de escritura |
-| 39.10 | Recuperación de los objetos | Los archivos tienen líneas válidas | Se invocan los métodos de carga | Se vuelven a crear los objetos `CicloRegular`, `CursoIntensivo`, `Estudiante` y `Docente` según el discriminador |
+| 39.10 | Recuperación de los objetos | Los archivos tienen líneas válidas | Se invocan los métodos de carga | Se vuelven a crear los objetos `CicloRegular`, `CicloIntensivo`, `Estudiante` y `Docente` según el discriminador |
 | 39.11 | Vacantes conservadas | Un ciclo tenía tres matriculados al guardar | Se recupera del archivo | Vuelve con `3/30` y su estado original |
 | 39.12 | Relaciones reconstruidas | Las matrículas referencian estudiante, tutor y ciclo | Se invoca el método de carga | Se vuelven a enlazar los tres objetos, el historial del estudiante y el acumulado del docente |
 | 39.13 | Orden de la carga | Los archivos se leen al iniciar | Se ejecuta la sección 0 | Primero los ciclos, después las personas y al final las matrículas y las asistencias |
@@ -643,7 +656,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `ArchivoUtil`, `AcademiaSanFernando` y el método `convertirALinea()` de todas las entidades
 
 
-**Evidencia:** [`30_guardar`](../evidencias/30_guardar.png), [`31_salir`](../evidencias/31_salir.png), [`32_reinicio_recupera`](../evidencias/32_reinicio_recupera.png), [`log_interfaz.txt`](../evidencias/log_interfaz.txt)
+**Evidencia:** [`32_reportes_graficos`](../evidencias/32_reportes_graficos.png), [`log_pruebas_bd.txt`](../evidencias/log_pruebas_bd.txt)
 ---
 
 ### RF-40 — Carga automática al iniciar · **Implementado**
@@ -656,7 +669,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `VentanaPrincipal`, `AcademiaSanFernando`, `ArchivoUtil`
 
 
-**Evidencia:** [`00_primer_inicio`](../evidencias/00_primer_inicio.png), [`00b_primer_inicio_vacio`](../evidencias/00b_primer_inicio_vacio.png), [`01_inicio_carga_automatica`](../evidencias/01_inicio_carga_automatica.png), [`32_reinicio_recupera`](../evidencias/32_reinicio_recupera.png)
+**Evidencia:** [`01_inicio`](../evidencias/01_inicio.png), [`34_sin_conexion`](../evidencias/34_sin_conexion.png)
 ---
 
 ### RF-41 — Copia de respaldo con fecha · **Implementado**
@@ -670,7 +683,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `ArchivoUtil`, `VentanaPrincipal`
 
 
-**Evidencia:** [`29_respaldo`](../evidencias/29_respaldo.png), [`log_pruebas_dominio.txt`](../evidencias/log_pruebas_dominio.txt)
+**Evidencia:** [`academia_san_fernando_backup.sql`](../sql/backup/academia_san_fernando_backup.sql)
 ---
 
 ### RF-42 — Migración a base de datos · Pendiente
@@ -694,7 +707,7 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 **Clases involucradas:** `VentanaPrincipal`, `FormularioBase` y las siete ventanas `Frm*`
 
 
-**Evidencia:** [`01_inicio_carga_automatica`](../evidencias/01_inicio_carga_automatica.png), [`02_menu_navegacion`](../evidencias/02_menu_navegacion.png), [`06_validaciones_set`](../evidencias/06_validaciones_set.png), [`13_confirmar_matricula`](../evidencias/13_confirmar_matricula.png), [`31_salir`](../evidencias/31_salir.png)
+**Evidencia:** [`01_inicio`](../evidencias/01_inicio.png), [`08_estudiante_validaciones`](../evidencias/08_estudiante_validaciones.png), [`19_confirmar_matricula`](../evidencias/19_confirmar_matricula.png), [`35_salir`](../evidencias/35_salir.png)
 ---
 
 ### RF-44 — Control de acceso · Pendiente
@@ -716,36 +729,36 @@ Los 45 requerimientos tienen en total **192 criterios de aceptación** documenta
 
 ---
 
-## 5. Trazabilidad de los veintidós requerimientos implementados
+## 5. Trazabilidad de los requerimientos implementados (versión final)
 
-La versión de consola (`AcademiaSanFernando`) sigue funcionando con las quince operaciones de las semanas 7 a 11. La interfaz gráfica (`VentanaPrincipal`) ofrece esas quince y las siete nuevas.
+En la versión final el programa se usa solo con la interfaz gráfica (formularios de NetBeans) y los datos viven en MySQL. Cada historia de la plantilla `docs/Plantilla Historias Usuario_.xlsx` tiene cuatro escenarios verificados.
 
-| Requerimiento | Historia | Consola | Interfaz gráfica | Clases |
+| Requerimiento | Historia | Ventana (formulario NetBeans) | Clases del modelo | Controlador / tabla |
 |---|---|---|---|---|
-| RF-01 | HU-01 | 1. Registro de ciclos y cursos | Ciclos y cursos | `Ciclo`, `CicloRegular`, `CursoIntensivo` |
-| RF-02 | HU-02 | 1. Registro de ciclos y cursos | Ciclos y cursos | `Ciclo`, `CicloController` |
-| RF-03 | HU-03 | 1. Registro de ciclos y cursos | Ciclos y cursos | `CicloRegular`, `CursoIntensivo` |
-| RF-09 | HU-04 | 2. Registro de docentes | Docentes | `Persona`, `Docente` |
-| RF-15 | HU-05 | 3. Registro de estudiantes | Estudiantes | `Persona`, `Estudiante` |
-| RF-16 | HU-06 | 3. Registro de estudiantes | Estudiantes | `Estudiante`, `PersonaController` |
-| RF-17 | HU-07 | 5. Matrículas | Estudiantes (historial) | `Estudiante`, `Ciclo` |
-| RF-21 | HU-16 | — | Estudiantes, Tablero | `Estudiante` |
-| RF-22 | HU-08 | 4. Campaña de descuento | Matrícula y cotización | `CicloRegular`, `CursoIntensivo`, `Matricula` |
-| RF-23 | HU-09 | 5. Matrículas | Matrícula y cotización | `Matricula` |
-| RF-24 | HU-10 | 5. Matrículas | Matrícula y cotización | `Matricula`, `Estudiante`, `Docente` |
-| RF-25 | HU-11 | 5. Matrículas | Matrícula y cotización | `Ciclo`, `MatriculaController` |
-| RF-27 | HU-17 | — (las cuotas se guardan al salir) | Matrícula y cotización, Pagos y anulaciones | `Matricula`, `Cuota` |
-| RF-28 | HU-18 | — | Pagos y anulaciones | `MatriculaController`, `Ciclo`, `Estudiante`, `Docente` |
-| RF-31 | HU-12 | 6. Control de asistencia | Control de asistencia | `Asistencia`, `AsistenciaController` |
-| RF-35 | HU-13 | Catálogo por categoría | Ciclos y cursos | `Ciclo` |
-| RF-36 | HU-14 | 7. Listas y reportes | Estudiantes, Docentes, Control de asistencia, Tablero | `Persona`, `Ciclo` y sus clases hijas, `Matricula`, `Asistencia` |
-| RF-37 | HU-19 | — | Tablero del periodo | `MatriculaController`, `PersonaController`, `AsistenciaController` |
-| RF-39 | HU-15 | 0. Recuperar y 8. Guardar | Menú Archivo | `ArchivoUtil`, `Registrable` y todas las entidades |
-| RF-40 | HU-20 | 0. Recuperar (pregunta) | Ventana principal (sin preguntar) | `VentanaPrincipal`, `ArchivoUtil` |
-| RF-41 | HU-21 | — | Menú Archivo | `ArchivoUtil` |
-| RF-43 | HU-22 | — | Toda la interfaz | `VentanaPrincipal`, `FormularioBase`, `Frm*` |
+| RF-01 | HU-01 | Ciclos | `Ciclo`, `CicloRegular`, `CicloIntensivo` | `CicloController` · ciclo, ciclo_regular, ciclo_intensivo |
+| RF-02 | HU-02 | Ciclos | `Ciclo` | `CicloController` · UNIQUE codigo |
+| RF-03, RF-35 | HU-03 | Ciclos (filtros) | `CicloRegular`, `CicloIntensivo` | `CicloController.listarPorCategoria()` |
+| RF-04, RF-48 | HU-04 | Ciclos (Modificar / Eliminar) | `Ciclo` | `CicloController.modificarCiclo()`, `eliminarCiclo()` |
+| RF-09 | HU-05 | Docentes | `Persona`, `Docente` | `PersonaController` · persona, docente |
+| RF-47 | HU-06 | Docentes (Modificar / Eliminar) | `Docente` | `PersonaController.modificarDocente()`, `eliminarDocente()` |
+| RF-15 | HU-07, HU-23 | Estudiantes | `Persona`, `Estudiante`, `Apoderado` | `PersonaController` · persona, estudiante, apoderado |
+| RF-16 | HU-08 | Estudiantes (Buscar) | `Estudiante` | `PersonaController.buscarPorDocumento()`, `registrarVisita()` |
+| RF-46 | HU-09 | Estudiantes (Buscar / Modificar / Eliminar) | `Estudiante` | `PersonaController.listarEstudiantes(texto)`, `eliminarEstudiante()` |
+| RF-17, RF-21 | HU-10 | Estudiantes (historial) | `Estudiante`, `Ciclo` | `PersonaController.cargarHistoriales()` |
+| RF-22 | HU-11 | Matrícula | `Campana`, `CicloRegular`, `CicloIntensivo`, `Matricula` | `MatriculaController.registrarCampana()` · campana |
+| RF-23 | HU-12 | Matrícula (Cotizar) | `Matricula`, `Cuota` | — (no toca la base de datos) |
+| RF-24 | HU-13 | Matrícula (Matricular) | `Matricula`, `Cuota` | `MatriculaController.agregarMatricula()` · matricula, cuota |
+| RF-25 | HU-14 | Matrícula | `Ciclo`, `Matricula` | `MatriculaController.existeMatricula()` · UNIQUE (estudiante_id, ciclo_id) |
+| RF-27 | HU-15 | Pagos y anulaciones | `Matricula`, `Cuota` | `MatriculaController.registrarPagoCuota()` |
+| RF-28 | HU-16 | Pagos y anulaciones | `Matricula`, `Cuota` | `MatriculaController.eliminarMatricula()` · ON DELETE CASCADE |
+| RF-31 | HU-17 | Asistencia | `Asistencia` | `AsistenciaController.agregarAsistencia()` · asistencia |
+| RF-36, RF-50 | HU-18 | Asistencia (reporte / eliminar) | `Asistencia` | `AsistenciaController.reportePorMatricula()`, `eliminarAsistencia()` |
+| RF-37, RF-49 | HU-19 | Reportes y gráficos | `Matricula` | `MatriculaController.reportePorCiclo()` (LEFT JOIN, GROUP BY) |
+| RF-40, RF-42 | HU-20 | Ventana principal | todas | `Conexion` · scripts `sql/` |
+| RF-39 | HU-21 | Archivo > Exportar / Reportes | `Registrable` y sus clases | `ReporteCSV` |
+| RF-43 | HU-22 | Toda la interfaz | — | `VentanaPrincipal`, `FormularioBase`, `Frm*` |
 
-Las capturas de cada requerimiento están en `evidencias/README.md`.
+Las capturas de cada historia están en `evidencias/README.md` y los casos de prueba de la capa de datos en `evidencias/log_pruebas_bd.txt`.
 
 ---
 
@@ -753,12 +766,12 @@ Las capturas de cada requerimiento están en `evidencias/README.md`.
 
 | Documento | Contenido |
 |---|---|
-| `docs/historias-usuario.md` | Las veintidós historias de usuario en formato narrativo |
-| `docs/Historias_Usuario_Academia.xlsx` | La matriz de historias con la trazabilidad a las clases Java |
+| `docs/Plantilla Historias Usuario_.xlsx` | Las 23 historias de usuario con 94 escenarios y su evidencia |
+| `docs/historias-usuario.md` | Las historias de usuario en formato narrativo |
 | `docs/restricciones-y-alternativas.md` | Las restricciones del proyecto y las alternativas de solución |
 | `docs/objetivos-y-alcance.md` | Los objetivos del proyecto y el alcance de la solución |
-| `docs/diagrama_clases.png` | El diagrama de clases UML del modelo de dominio |
-| `docs/diagrama_interfaz.png` | El diagrama de clases UML de la interfaz gráfica |
+| `docs/diagrama_clases.png` / `.drawio` | El diagrama de clases UML del modelo |
+| `docs/diagrama_bd.png` | El modelo de la base de datos |
 | `docs/ishikawa.png` | El diagrama de Ishikawa del problema |
-| `evidencias/README.md` | Las capturas que prueban cada criterio de los requerimientos implementados |
-| `docs/manejo-archivos-java.md` | La investigación y la práctica de manejo de archivos en Java |
+| `docs/MANUAL_INSTALACION.md` | Instalación de XAMPP, la base de datos, NetBeans y JavaFX; cómo editar las ventanas en la pestaña Design |
+| `evidencias/README.md` | Las capturas que prueban cada historia |

@@ -14,13 +14,15 @@ import java.util.ArrayList;
  *   = PRECIO FINAL
  *
  * Tambien se usa para cotizar: se crea la matricula, se calcula y no se
- * registra.
+ * registra en la base de datos.
  *
  * Relaciones:
  * - ASOCIACION con Estudiante, Docente y Ciclo: la matricula guarda una
- *   referencia a cada uno, que ya existian antes (clase de asociacion).
- * - COMPOSICION con Cuota: la matricula crea sus propias cuotas al calcular el
- *   precio (generarCronograma) y las cuotas no existen fuera de ella (RF-27).
+ *   referencia a cada uno, que ya existian antes (en la base de datos son
+ *   llaves foraneas).
+ * - COMPOSICION con Cuota: la matricula crea sus propias cuotas y las cuotas
+ *   no existen fuera de ella.
+ * - DEPENDENCIA con Campana: copia su nombre y porcentaje al crearse.
  * - Implementa la interfaz Registrable.
  *
  * @author Cachi Tantalean, Anderson Alexis
@@ -35,7 +37,7 @@ public class Matricula implements Registrable {
     private Docente tutor;
     private Ciclo ciclo;
     private String forma_pago;
-    private int nro_cuotas;
+    private int nro_cuotas;              // 0 si es al contado
     private String nombre_campana;
     private double desc_campana;         // porcentaje
     private double monto_campana;
@@ -46,13 +48,17 @@ public class Matricula implements Registrable {
     private double cuota_mensual;
     private ArrayList<Cuota> cuotas = new ArrayList(); // composicion: nacen y mueren con la matricula
 
-    public Matricula(Estudiante estudiante, Docente tutor, Ciclo ciclo, String nombre_campana,
-            double desc_campana) {
+    public Matricula(Estudiante estudiante, Docente tutor, Ciclo ciclo, Campana campana) {
         this.estudiante = estudiante;
         this.tutor = tutor;
         this.ciclo = ciclo;
-        this.nombre_campana = nombre_campana;
-        this.desc_campana = desc_campana;
+        if (campana == null || campana.getNombre() == null) {
+            this.nombre_campana = "SIN CAMPANA";
+            this.desc_campana = 0;
+        } else {
+            this.nombre_campana = campana.getNombre();
+            this.desc_campana = campana.getDescuento();
+        }
         this.fecha = LocalDate.now();
     }
 
@@ -69,7 +75,7 @@ public class Matricula implements Registrable {
         }
     }
 
-    // ciclo.calcularDescuento() se ejecuta segun el objeto real (CicloRegular o CursoIntensivo): polimorfismo
+    // ciclo.calcularDescuento() se ejecuta segun el objeto real (CicloRegular o CicloIntensivo): polimorfismo
     public void calcularPrecioFinal() {
         double base = this.ciclo.getCosto_base();
         this.monto_campana = redondear(base * this.desc_campana / 100);
@@ -77,6 +83,7 @@ public class Matricula implements Registrable {
         this.subtotal = redondear(base - this.monto_campana - this.monto_descuento);
         this.recargo = redondear(this.subtotal * this.calcularPorcentajeRecargo() / 100);
         this.precio_final = redondear(this.subtotal + this.recargo);
+        this.cuota_mensual = 0;
         if (this.forma_pago.equals("FRACCIONADO")) {
             this.cuota_mensual = redondear(this.precio_final / this.nro_cuotas);
         }
@@ -84,8 +91,8 @@ public class Matricula implements Registrable {
     }
 
     /**
-     * COMPOSICION (RF-27): la matricula crea sus cuotas con new dentro de si
-     * misma. Al contado hay una sola cuota que vence el dia de la matricula;
+     * COMPOSICION: la matricula crea sus cuotas con new dentro de si misma.
+     * Al contado hay una sola cuota que vence el dia de la matricula;
      * fraccionada hay una por mes. La ultima cuota absorbe el redondeo para
      * que la suma de las cuotas sea exactamente el precio final.
      */
@@ -106,6 +113,39 @@ public class Matricula implements Registrable {
         }
     }
 
+    /**
+     * Montos leidos de la base de datos: se conservan los que se calcularon
+     * el dia de la matricula aunque despues cambie el costo del ciclo.
+     */
+    public void cargarMontos(double monto_campana, double monto_descuento, double subtotal,
+            double recargo, double precio_final, double cuota_mensual) {
+        this.monto_campana = monto_campana;
+        this.monto_descuento = monto_descuento;
+        this.subtotal = subtotal;
+        this.recargo = recargo;
+        this.precio_final = precio_final;
+        this.cuota_mensual = cuota_mensual;
+    }
+
+    // Datos de la campana con la que se hizo la matricula, leidos de la base de datos
+    public void cargarCampana(String nombre_campana, double desc_campana) {
+        this.nombre_campana = nombre_campana;
+        this.desc_campana = desc_campana;
+    }
+
+    /**
+     * COMPOSICION al leer de la base de datos: la matricula vuelve a crear
+     * sus propias cuotas con los datos guardados.
+     */
+    public void agregarCuotaGuardada(int numero, double monto, LocalDate fec_vencimiento,
+            boolean pagada, LocalDate fec_pago) {
+        Cuota c = new Cuota(numero, monto, fec_vencimiento);
+        if (pagada) {
+            c.registrarPago(fec_pago);
+        }
+        this.cuotas.add(c);
+    }
+
     // Busca una cuota por su numero; devuelve null si no existe
     public Cuota buscarCuota(int numero) {
         for (int i = 0; i < this.cuotas.size(); i++) {
@@ -121,11 +161,11 @@ public class Matricula implements Registrable {
         return this.registrarPagoCuota(numero, LocalDate.now());
     }
 
-    // Registra el pago de una cuota en una fecha dada; se usa tambien al recuperar del archivo
+    // Registra el pago de una cuota en una fecha dada
     public boolean registrarPagoCuota(int numero, LocalDate fecha_pago) {
         Cuota c = this.buscarCuota(numero);
         if (c == null) {
-            System.out.println("Error: la matricula " + this.codigo + " no tiene la cuota " + numero);
+            System.out.println("Error: la matrícula " + this.codigo + " no tiene la cuota " + numero);
             return false;
         }
         return c.registrarPago(fecha_pago);
@@ -165,18 +205,6 @@ public class Matricula implements Registrable {
                 + "   Saldo: S/ " + String.format("%.2f", this.calcularSaldoPendiente()));
     }
 
-    // Lineas para cuotas.txt: cod_matricula;numero;monto;fec_vencimiento;estado;fec_pago
-    public ArrayList<String> convertirCuotasALineas() {
-        ArrayList<String> lineas = new ArrayList();
-        for (int i = 0; i < this.cuotas.size(); i++) {
-            Cuota c = this.cuotas.get(i);
-            lineas.add(this.codigo + ";" + c.getNumero() + ";" + c.getMonto() + ";"
-                    + c.getFec_vencimiento() + ";" + (c.isPagada() ? "PAGADA" : "PENDIENTE") + ";"
-                    + (c.isPagada() ? c.getFec_pago() : "-"));
-        }
-        return lineas;
-    }
-
     public ArrayList<Cuota> getCuotas() {
         return cuotas;
     }
@@ -191,7 +219,7 @@ public class Matricula implements Registrable {
         System.out.println("   " + this.ciclo.getTipo() + ": " + this.ciclo.getNombre()
                 + " (" + this.ciclo.calcularCategoria() + ", " + this.ciclo.getModalidad() + ")");
         System.out.println("   Costo base             : S/ " + String.format("%.2f", this.ciclo.getCosto_base()));
-        System.out.println("   (-) Desc. campana      : S/ " + String.format("%.2f", this.monto_campana)
+        System.out.println("   (-) Desc. campaña      : S/ " + String.format("%.2f", this.monto_campana)
                 + "  [" + this.nombre_campana + " " + this.desc_campana + "%]");
         System.out.println("   (-) Desc. del ciclo    : S/ " + String.format("%.2f", this.monto_descuento)
                 + "  [" + this.ciclo.calcularDescuento() + "%]");
@@ -207,7 +235,7 @@ public class Matricula implements Registrable {
 
     @Override
     public void verDatos() {
-        System.out.println("MATRICULA " + this.codigo + "  Fecha: " + this.fecha
+        System.out.println("MATRÍCULA " + this.codigo + "  Fecha: " + this.fecha
                 + "  Forma de pago: " + this.forma_pago);
         System.out.println("   Estudiante: " + this.estudiante.getNombreEnNomina()
                 + " (" + this.estudiante.getCodigo() + ")");
@@ -216,20 +244,22 @@ public class Matricula implements Registrable {
         this.verDetallePrecio();
     }
 
-    // Linea del archivo: codigo;fecha;cod_estudiante;cod_tutor;cod_ciclo;forma_pago;cuotas;campana;desc;precio_final
+    // Linea del reporte: codigo;fecha;estudiante;nombre;tutor;ciclo;tipo;forma_pago;cuotas;campana;desc;precio_final;pagado;saldo
     @Override
     public String convertirALinea() {
         return this.codigo + ";" + this.fecha + ";" + this.estudiante.getCodigo() + ";"
-                + this.tutor.getCodigo() + ";" + this.ciclo.getCodigo() + ";"
+                + this.estudiante.getNombreEnNomina() + ";" + this.tutor.getCodigo() + ";"
+                + this.ciclo.getCodigo() + ";" + this.ciclo.getTipo() + ";"
                 + this.forma_pago + ";" + this.nro_cuotas + ";" + this.nombre_campana + ";"
-                + this.desc_campana + ";" + this.precio_final;
+                + this.desc_campana + ";" + this.precio_final + ";" + this.calcularMontoPagado() + ";"
+                + this.calcularSaldoPendiente();
     }
 
     public String getCodigo() {
         return codigo;
     }
 
-    // Codigo correlativo de la matricula (MAT-1, MAT-2, ...)
+    // Codigo correlativo de la matricula (MAT-001, MAT-002, ...); lo asigna el controlador
     public void setCodigo(String codigo) {
         this.codigo = codigo;
     }
@@ -238,10 +268,10 @@ public class Matricula implements Registrable {
         return fecha;
     }
 
-    // Se usa al recuperar una matricula del archivo, para conservar su fecha original
+    // Se usa al leer una matricula de la base de datos, para conservar su fecha original
     public void setFecha(LocalDate fecha) {
-        if (fecha.isAfter(LocalDate.now())) {
-            System.out.println("Error: la fecha de la matricula no puede ser futura");
+        if (fecha == null || fecha.isAfter(LocalDate.now())) {
+            System.out.println("Error: la fecha de la matrícula no puede ser futura");
         } else {
             this.fecha = fecha;
         }
@@ -253,7 +283,7 @@ public class Matricula implements Registrable {
 
     // Solo CONTADO o FRACCIONADO
     public void setForma_pago(String forma_pago) {
-        if (forma_pago.equalsIgnoreCase("CONTADO") || forma_pago.equalsIgnoreCase("FRACCIONADO")) {
+        if (forma_pago != null && (forma_pago.equalsIgnoreCase("CONTADO") || forma_pago.equalsIgnoreCase("FRACCIONADO"))) {
             this.forma_pago = forma_pago.toUpperCase();
         } else {
             System.out.println("Error: la forma de pago debe ser CONTADO o FRACCIONADO");
@@ -283,6 +313,14 @@ public class Matricula implements Registrable {
 
     public Ciclo getCiclo() {
         return ciclo;
+    }
+
+    public String getNombre_campana() {
+        return nombre_campana;
+    }
+
+    public double getDesc_campana() {
+        return desc_campana;
     }
 
     public double getMonto_campana() {

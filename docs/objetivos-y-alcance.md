@@ -2,16 +2,16 @@
 
 **Proyecto:** Sistema de gestión de matrícula y control de asistencia — Academia Preuniversitaria San Fernando
 **Curso:** Técnicas de Programación Orientada a Objetos (SIST1202A) — UPN Cajamarca, 2026-2
-**Semana del sílabo:** 7 (actualizado en las semanas 12 y 13)
+**Semana del sílabo:** 7 (actualizado para el proyecto final, semana 16)
 
 ---
 
 ## 1. Problema que origina el proyecto
 
-La Academia Preuniversitaria San Fernando ofrece ciclos regulares de varios meses y cursos intensivos de pocas semanas, en modalidad presencial y virtual, con campañas de descuento que cambian cada periodo y pago fraccionado en cuotas. Toda esa operación se lleva en cuadernos de admisión y hojas de cálculo que cada persona mantiene por su cuenta. De ese modo de trabajo se desprenden cuatro consecuencias concretas:
+La Academia Preuniversitaria San Fernando ofrece ciclos regulares de varios meses y ciclos intensivos de pocas semanas, en modalidad presencial y virtual, con campañas de descuento que cambian cada periodo y pago fraccionado en cuotas. Toda esa operación se lleva en cuadernos de admisión y hojas de cálculo que cada persona mantiene por su cuenta. De ese modo de trabajo se desprenden cuatro consecuencias concretas:
 
 1. **Se matricula a más estudiantes de los que caben en el aula.** Como el número de vacantes ocupadas solo está en la cabeza de quien atendió, dos asesores pueden comprometer el mismo cupo y el primer día de clases hay gente de pie.
-2. **Cada asesor cotiza un precio distinto.** El descuento de campaña, el descuento por modalidad virtual o por curso corto y el recargo por fraccionamiento se calculan a mano, de modo que dos apoderados reciben dos precios diferentes por el mismo ciclo el mismo día.
+2. **Cada asesor cotiza un precio distinto.** El descuento de campaña, el descuento por modalidad virtual o por ciclo corto y el recargo por fraccionamiento se calculan a mano, de modo que dos apoderados reciben dos precios diferentes por el mismo ciclo el mismo día.
 3. **El estudiante que vuelve se registra de nuevo.** El padrón acumula a la misma persona varias veces con grafías distintas de su nombre, y se pierde el historial de los ciclos que ya llevó.
 4. **La inasistencia se detecta tarde.** Las listas de asistencia se archivan sin consolidarse. Cuando se advierte que un estudiante dejó de venir, ya acumuló semanas de ausencia y la deserción es un hecho.
 
@@ -21,32 +21,31 @@ El problema central no es la falta de registros: es que los registros están dis
 
 ## 2. Objetivo general
 
-Desarrollar un sistema de escritorio en Java, bajo el paradigma orientado a objetos, que centralice la oferta académica, el padrón de estudiantes y docentes, las matrículas y el control de asistencia de la Academia Preuniversitaria San Fernando, aplicando una sola regla de precio para todo el personal de admisión, impidiendo que se matricule a más estudiantes de los que caben en el aula y conservando la información en archivos de texto entre una ejecución y otra.
+Desarrollar un sistema de escritorio en Java, bajo el paradigma orientado a objetos, con interfaz gráfica JavaFX y base de datos MySQL, que centralice la oferta académica, el padrón de estudiantes y docentes, las matrículas con su cronograma de pagos y el control de asistencia de la Academia Preuniversitaria San Fernando, aplicando una sola regla de precio para todo el personal de admisión e impidiendo que se matricule a más estudiantes de los que caben en el aula.
 
 ---
 
 ## 3. Objetivos específicos
 
-Cada objetivo específico es verificable: se cumple o no se cumple, y su cumplimiento se comprueba ejecutando el programa.
+Cada objetivo específico es verificable: se cumple o no se cumple, y su cumplimiento se comprueba ejecutando el programa o revisando la base de datos.
 
 | Código | Objetivo específico | Verificación | Estado |
 |---|---|---|---|
-| OE-01 | Modelar el dominio con clases abstractas, de modo que los datos y las validaciones comunes se escriban una sola vez. | `Persona` y `Ciclo` son abstractas; `Estudiante`, `Docente`, `CicloRegular` y `CursoIntensivo` las extienden y reutilizan sus validaciones mediante `super`. | Cumplido |
-| OE-02 | Aplicar polimorfismo para que cada objeto responda según su tipo real, sin que el programa pregunte de qué clase es. | `verDatos()`, `calcularCategoria()`, `calcularDescuento()`, `getTipo()` y `convertirALinea()` son abstractos en la clase base y se sobrescriben en cada clase hija. | Cumplido |
-| OE-03 | Validar la integridad de los datos en el momento de asignarlos, de modo que ningún objeto llegue a la colección incompleto. | Las validaciones residen en los métodos `set`; el bucle `while` del flujo vuelve a pedir el dato mientras el atributo siga sin asignar. | Cumplido |
-| OE-04 | Impedir que un ciclo reciba más matriculados que vacantes y que un estudiante se matricule dos veces en el mismo ciclo. | Criterios 25.1 a 25.4 de la matriz de requerimientos. | Cumplido |
-| OE-05 | Aplicar una sola regla de precio: campaña de descuento, descuento propio del tipo de ciclo y recargo por fraccionamiento. | Criterios 22.1 a 22.7 y 23.1 a 23.6. | Cumplido |
-| OE-06 | Reconocer al estudiante que ya está registrado y conservar su historial de matrículas. | Criterios 16.1 a 16.4 y 17.1 a 17.4. | Cumplido |
-| OE-07 | Registrar la asistencia diaria con cuatro estados y señalar a los estudiantes en riesgo de deserción. | Criterios 31.1 a 31.8 y 36.8 a 36.10. | Cumplido |
-| OE-08 | Exigir el dato del apoderado cuando el postulante es menor de edad. | Criterio 15.8. | Cumplido |
-| OE-09 | Calcular la planilla docente a partir de las horas dictadas y la bonificación por tutoría. | Criterios 9.7 a 9.10 y 36.7. | Cumplido |
-| OE-10 | Conservar la información entre ejecuciones, con la entrada y la salida de archivos encapsuladas en una sola clase. | La clase `ArchivoUtil` y los criterios 39.1 a 39.17. | Cumplido |
-| OE-11 | Garantizar que ningún error de formato en la entrada termine la ejecución del programa. | `leerEntero()`, `leerDecimal()` y `leerFecha()` capturan `NumberFormatException` y `DateTimeParseException`; `ArchivoUtil` captura `IOException`. | Cumplido |
-| OE-12 | Documentar al menos cuarenta requerimientos funcionales con sus criterios de aceptación. | `docs/requerimientos-funcionales.md` documenta 45 requerimientos con 192 criterios de aceptación. | Cumplido |
-| OE-13 | Separar el dominio de la colección, de modo que las reglas de alta se escriban una sola vez. | Cuatro controladores (`PersonaController`, `CicloController`, `MatriculaController`, `AsistenciaController`) son las únicas clases que tocan los `ArrayList`; cada uno ofrece tres sobrecargas de su método de listado. | Cumplido |
-| OE-14 | Dejar registro auditable de la participación de cada integrante. | Historial de commits y pull requests del repositorio `Club-Delirio/Proyect-tecnicas`. | Cumplido |
-| OE-15 | Ofrecer una interfaz gráfica de escritorio sobre el mismo modelo de clases, sin repetir las reglas de validación. | `VentanaPrincipal` con menú y escritorio (`JDesktopPane`) y siete ventanas internas que heredan de `FormularioBase`; cada ventana llama a los mismos controladores y a los mismos `set`. Criterios 43.1 a 43.4. | Cumplido (semana 12) |
-| OE-16 | Aplicar composición e interfaces donde el dominio lo pide. | `Matricula` crea y contiene sus `Cuota` (composición); `Persona`, `Ciclo`, `Matricula` y `Asistencia` implementan la interfaz `Registrable`. Criterios 27.1, 28.5 y 39.x. | Cumplido (semana 12) |
+| OE-01 | Modelar el dominio con clases abstractas, de modo que los datos y las validaciones comunes se escriban una sola vez. | `Persona` y `Ciclo` son abstractas; `Estudiante`, `Docente`, `CicloRegular` y `CicloIntensivo` las extienden y reutilizan sus validaciones con `super`. | Cumplido |
+| OE-02 | Aplicar polimorfismo para que cada objeto responda según su tipo real. | `verDatos()`, `calcularCategoria()`, `calcularDescuento()`, `getPrefijo()` y `convertirALinea()` se sobrescriben en cada clase hija; `Matricula` calcula el precio sin preguntar el tipo de ciclo. | Cumplido |
+| OE-03 | Validar los datos en el momento de asignarlos, de modo que ningún objeto llegue a la base de datos incompleto. | Las validaciones están en los `set`; la ventana muestra todos los errores juntos (HU-01 y HU-07). | Cumplido |
+| OE-04 | Impedir que un ciclo reciba más matriculados que vacantes y que un estudiante se matricule dos veces en el mismo ciclo. | HU-14; además, la restricción `UNIQUE (estudiante_id, ciclo_id)` en MySQL. | Cumplido |
+| OE-05 | Aplicar una sola regla de precio: campaña, descuento propio del tipo de ciclo y recargo por fraccionamiento. | HU-11 y HU-12. | Cumplido |
+| OE-06 | Reconocer al estudiante que ya está registrado y conservar su historial de matrículas. | HU-08 y HU-10. | Cumplido |
+| OE-07 | Registrar la asistencia con cuatro estados y señalar a los estudiantes en riesgo de deserción. | HU-17 y HU-18. | Cumplido |
+| OE-08 | Llevar el cronograma de cuotas, registrar los pagos y anular matrículas sin pagos. | HU-15 y HU-16 (composición `Matricula` ◆— `Cuota`, `ON DELETE CASCADE`). | Cumplido |
+| OE-09 | Calcular la planilla docente a partir de las horas dictadas y la bonificación por tutoría. | HU-06 y el tablero de HU-19. | Cumplido |
+| OE-10 | Guardar toda la información en una base de datos relacional y acceder a ella con JDBC. | 11 tablas en `sql/01_crear_base_datos.sql`; clase `Conexion` y cuatro controladores con `PreparedStatement` y transacciones (HU-20). | Cumplido |
+| OE-11 | Ofrecer una interfaz gráfica cuyas ventanas se diseñen arrastrando componentes en el diseñador de formularios de NetBeans, sin repetir las reglas de validación. | 9 formularios (`.java` + `.form`); las ventanas llaman a los mismos `set` y controladores (HU-22). | Cumplido |
+| OE-12 | Permitir registrar, modificar, eliminar y buscar los datos básicos respetando la integridad referencial. | HU-04, HU-06 y HU-09. | Cumplido |
+| OE-13 | Presentar los indicadores del periodo con gráficos. | `BarChart` y `PieChart` en Reportes y gráficos (HU-19). | Cumplido |
+| OE-14 | Documentar los requerimientos con sus criterios de aceptación y evidenciar su cumplimiento. | 50 requerimientos en `docs/requerimientos-funcionales.md`; 23 historias con 94 escenarios en `docs/Plantilla Historias Usuario_.xlsx`; 36 capturas y 107 casos de prueba en `evidencias/`. | Cumplido |
+| OE-15 | Dejar registro auditable de la participación de cada integrante. | Historial de commits y pull requests de `Club-Delirio/Proyect-tecnicas`. | Cumplido |
 
 ---
 
@@ -56,79 +55,60 @@ Cada objetivo específico es verificable: se cumple o no se cumple, y su cumplim
 
 | Proceso | Operaciones incluidas |
 |---|---|
-| **Oferta académica** | Registrar ciclos regulares y cursos intensivos con los datos propios de cada tipo. Validar el código, las fechas, el costo, la modalidad, las vacantes según el aforo y la coherencia de los simulacros. Impedir el registro de un código repetido. Clasificar cada ciclo en categoría básica, intermedia o premium. |
-| **Plana docente** | Registrar docentes con su código `DOC-000`, su especialidad, su tarifa por hora y su porcentaje de bonificación. Acumular las horas dictadas y las matrículas tutoreadas, y calcular su pago del periodo. |
-| **Estudiantes** | Registrar postulantes con sus datos de contacto, colegio, carrera objetivo y apoderado. Validar que la edad esté en el rango del postulante y exigir apoderado cuando es menor de edad. Reconocer al estudiante que vuelve y actualizar su última visita. Guardar en su ficha el historial de los ciclos que llevó. |
-| **Matrícula** | Configurar la campaña de descuento vigente. Calcular el precio final con el desglose completo: costo base, descuento de campaña, descuento del tipo de ciclo, subtotal, recargo por fraccionamiento y cuota mensual. Cotizar sin registrar. Registrar la matrícula asociándola al estudiante, al docente tutor y al ciclo. Descontar la vacante, cerrar el ciclo al llenarse e impedir la matrícula duplicada. |
-| **Control de asistencia** | Registrar la asistencia de un estudiante a una sesión de un ciclo en el que está matriculado, con cuatro estados y una observación opcional. Impedir el doble registro de la misma sesión y el registro de fechas futuras. |
-| **Reportes** | Oferta agrupada por categoría con vacantes y estado. Listado de estudiantes, docentes y ciclos aplicando polimorfismo. Historial de matrículas. Estadísticas por tipo, categoría y forma de pago. Reporte financiero con descuentos, recargos, ingreso total, planilla docente e ingreso neto. Reporte de asistencia con el porcentaje de cada estudiante y la alerta de riesgo de deserción. |
-| **Persistencia** | Guardar ciclos, personas, matrículas, asistencias y el estado de las cuotas en archivos de texto. Recuperarlos al iniciar, reconstruyendo las vacantes ocupadas, el historial del estudiante y el acumulado del docente. Exportar el historial de matrículas a CSV. Mostrar el contenido de un archivo. Crear una copia de respaldo con fecha y hora. |
-| **Pagos** *(semana 12)* | Generar el cronograma de cuotas de cada matrícula, registrar el pago de cada cuota y marcar las vencidas. Anular una matrícula sin pagos y devolver la vacante al ciclo. |
-| **Interfaz gráfica** *(semana 12)* | Ventana principal con menú (Archivo, Datos básicos, Procesos, Reportes) y ventanas internas para ciclos, estudiantes, docentes, matrícula, pagos, asistencia y tablero del periodo. Recuperación automática de los archivos al abrir. |
+| **Oferta académica** | Registrar, modificar y eliminar ciclos regulares e intensivos con los datos propios de cada tipo. Validar código según el tipo (`CIC-000` o `INT-000`), fechas, costo, modalidad y vacantes. Impedir códigos repetidos. Clasificar cada ciclo en básico, intermedio o premium. Filtrar por tipo y categoría. |
+| **Plana docente** | Registrar, modificar y eliminar docentes (solo si no son tutores). Calcular el pago por horas, la bonificación por tutorías y la planilla del periodo. Filtrar por especialidad. |
+| **Estudiantes** | Registrar, buscar, modificar y eliminar estudiantes (solo sin matrículas ni asistencias). Validar la edad y registrar los datos del apoderado (documento, nombres, parentesco, teléfono y correo), obligatorio para el menor de edad y reutilizable entre hermanos. Reconocer al estudiante que vuelve. Mostrar su historial y si es nuevo o recurrente. |
+| **Matrícula** | Registrar la campaña vigente. Cotizar con el desglose del precio y el cronograma. Registrar la matrícula con sus cuotas en una transacción, descontar la vacante, cerrar el ciclo al llenarse e impedir la matrícula duplicada. |
+| **Pagos** | Mostrar el cronograma con cuotas pagadas, pendientes y vencidas; registrar el pago de cada cuota; anular una matrícula sin pagos y devolver la vacante. |
+| **Control de asistencia** | Registrar la asistencia con cuatro estados, impedir el doble registro y las fechas futuras, eliminar un registro equivocado y mostrar el porcentaje con la alerta de riesgo de deserción. |
+| **Reportes** | Tablero con ocho indicadores, gráficos de barras y circular, historial de matrículas y exportación a CSV. |
+| **Persistencia** | Base de datos MySQL `academia_san_fernando` con 11 tablas; scripts de creación, datos de prueba, consultas y respaldo en `sql/`. |
 
 ### 4.2 Lo que el sistema no hace
 
-Las siguientes funciones están documentadas con sus criterios de aceptación, pero no forman parte de lo entregado. Se declaran aquí para que el alcance quede sin ambigüedad.
-
-**Actualización de las semanas 12 y 13.** La interfaz gráfica (RF-43), el cronograma de cuotas (RF-27), la anulación de matrículas (RF-28), la clasificación de estudiantes (RF-21), el tablero (RF-37), la carga automática (RF-40) y la copia de respaldo (RF-41), que en la semana 11 figuraban como excluidos o pendientes, ya están implementados. La tabla muestra lo que sigue fuera.
-
 | Función excluida | Requerimiento | Motivo de la exclusión |
 |---|---|---|
-| Almacenamiento en base de datos | RF-42 | Restricción R-02: no hay servidor disponible |
-| Control de acceso por usuario y perfil | RF-44 | Restricción R-04: queda fuera del plazo de esta entrega |
-| Comprobante de matrícula en PDF | RF-26 | Restricción R-09 |
+| Control de acceso por usuario y perfil | RF-44 | Queda fuera del plazo del proyecto (restricción R-04) |
+| Bitácora de quién hizo cada operación | RF-45 | Depende del control de acceso |
+| Comprobante de matrícula en PDF | RF-26 | El reporte se exporta a CSV (restricción R-09) |
 | Traslado de un estudiante entre ciclos | RF-29 | Restricción R-04 |
-| Horarios de clase y detección de cruces del docente | RF-07, RF-11 | Restricción R-04 |
-| Plan de estudios y asignación de aulas físicas | RF-06, RF-08 | Restricción R-04 |
-| Registro de simulacros y resultados de admisión | RF-18, RF-20 | Fuera del problema central: el proyecto atiende matrícula y asistencia |
-| Notificación al apoderado por mensaje de texto | RF-34 | Requiere un servicio de mensajería externo y su costo asociado |
-| Operación simultánea de varios usuarios | — | Consecuencia de la restricción R-08: la aplicación es de un solo puesto |
+| Horarios, cruces del docente, plan de estudios y aulas | RF-06, RF-07, RF-08, RF-11 | Restricción R-04 |
+| Simulacros y resultados de admisión | RF-18, RF-20 | Fuera del problema central: el proyecto atiende matrícula, pagos y asistencia |
+| Notificación al apoderado | RF-34 | Requiere un servicio de mensajería externo |
+| Respaldo desde el propio programa | RF-41 | Se hace con `mysqldump` o phpMyAdmin, como indica el manual |
 
 ### 4.3 Límites técnicos de lo entregado
 
 | Aspecto | Límite |
 |---|---|
-| Entorno de ejecución | JDK 17 o superior; se abre como proyecto de Apache NetBeans |
-| Interfaz | Interfaz gráfica Swing con menú y siete ventanas internas (clase `VentanaPrincipal`); la versión de consola, con nueve secciones, sigue disponible en `AcademiaSanFernando` |
-| Almacenamiento | Archivos de texto delimitados por punto y coma, en la carpeta `datos` del proyecto |
-| Recuperación | Automática al abrir la interfaz gráfica (RF-40); en la consola, a solicitud del usuario |
-| Concurrencia | Un solo usuario a la vez; no hay control de acceso simultáneo |
-| Volumen | Colecciones en memoria con `ArrayList`, adecuadas para el orden de magnitud de una academia (decenas de ciclos y centenares de estudiantes) |
-| Moneda | Soles |
-| Idioma | Español. Las clases de dominio no usan tildes en sus mensajes; las ventanas sí, porque el proyecto se compila en UTF-8 |
+| Entorno de ejecución | JDK 21, JavaFX SDK 21 y Apache NetBeans (proyecto Ant) |
+| Interfaz | Swing: 9 formularios del diseñador de NetBeans (JFrame + JInternalFrame), gráficos con JavaFX |
+| Almacenamiento | MySQL 8 o MariaDB 10.4+ (XAMPP) en `localhost:3306`, usuario `root` sin contraseña por defecto (se cambia en la clase `Conexion`) |
+| Conector | `lib/mysql-connector-j-9.5.0.jar` |
+| Concurrencia | Varios equipos pueden apuntar a la misma base de datos cambiando la URL de `Conexion`; no hay control de usuarios |
+| Moneda e idioma | Soles; español con tildes (proyecto en UTF-8) |
 
 ---
 
-## 5. Entregables
+## 5. Entregables del proyecto final
 
-| Entregable | Archivo | Semana |
-|---|---|---|
-| Restricciones y alternativas de solución | `docs/restricciones-y-alternativas.md` | 7 |
-| Objetivos y alcance | `docs/objetivos-y-alcance.md` | 7 |
-| Matriz de 45 requerimientos con criterios de aceptación | `docs/requerimientos-funcionales.md` | 8 y 10 |
-| Historias de usuario en formato narrativo | `docs/historias-usuario.md` | 8 |
-| Matriz de historias de usuario en hoja de cálculo | `docs/Historias_Usuario_Academia.xlsx` | 8 y 10 |
-| Diagrama de clases UML del modelo de dominio y de la interfaz gráfica | `docs/diagrama_clases.png`, `docs/diagrama_interfaz.png`, sus versiones `.svg` y `docs/diagrama_clases.drawio` | 9 y 12 |
-| Investigación y práctica de manejo de archivos en Java | `docs/manejo-archivos-java.md` | 9 |
-| Código fuente del sistema | `src/academia/` (catorce clases en la semana 11; veinticinco con la interfaz gráfica) | 10 y 12 |
-| Evidencias de cumplimiento de los criterios | `evidencias/` | 13 |
-| Informe del proyecto en formato APA | `docs/Informe_Academia_APA7.docx` | 7 a 11 |
-| Guía documentada de Git y GitHub | `docs/GUIA_GIT_SEMANAS7-11.md` | 7 a 11 |
-| Reparto de tareas por integrante | `docs/reparto-de-tareas.md` | 7 a 11 |
-| Informe de responsabilidad social | Elaborado por el equipo aparte de este documento | 11 |
+| Entregable | Archivo |
+|---|---|
+| Informe final | `docs/2026-2 ISC-InformeProyecto Final_Técnicas de Programación Orientada a Objetos.docx` |
+| Historias de usuario y criterios de aceptación | `docs/Plantilla Historias Usuario_.xlsx` |
+| Código fuente | `src/academia/` (un solo paquete: modelo, acceso a datos, formularios `.java` + `.form`, recursos) |
+| Scripts SQL y respaldo de la base de datos | `sql/01_crear_base_datos.sql`, `sql/02_datos_iniciales.sql`, `sql/03_consultas_reportes.sql`, `sql/backup/academia_san_fernando_backup.sql` |
+| README y manual de instalación y ejecución | `README.md`, `docs/MANUAL_INSTALACION.md` |
+| Diagramas | `docs/diagrama_clases.*`, `docs/diagrama_bd.*`, `docs/ishikawa.*` |
+| Evidencias | `evidencias/` (35 capturas y registros de prueba) |
+| Entregas anteriores | `docs/semanas-1-6/` y `docs/semanas-7-13/` |
 
 ---
 
 ## 6. Criterio de éxito del proyecto
 
-El proyecto se considera exitoso si, al terminar la semana 11, se cumplen simultáneamente estas cinco condiciones:
-
-1. El código compila sin errores con `javac -encoding UTF-8` y se ejecuta sin interrumpirse ante entradas inválidas.
-2. Las quince operaciones implementadas funcionan y cada una satisface los criterios de aceptación de su requerimiento.
-3. La información persiste entre ejecuciones: lo guardado en una sesión se recupera en la siguiente con las vacantes ocupadas, el historial de matrículas y la bonificación acumulada.
-4. Los 45 requerimientos están documentados con criterios de aceptación verificables.
+1. El proyecto compila en NetBeans sin errores y se ejecuta contra la base de datos creada con los scripts de `sql/`.
+2. Las 23 historias de usuario cumplen sus 94 escenarios (columna "Sí" de la plantilla).
+3. Lo registrado en una sesión se ve en la siguiente porque queda en MySQL.
+4. La base de datos protege la integridad: llaves foráneas, `UNIQUE` y `CHECK`.
 5. El historial del repositorio muestra la participación de los cuatro integrantes.
-
-Las cinco condiciones son objetivas y se verifican sin depender del juicio de quien revisa.
-
-**Actualización (semanas 12 y 13).** En la T3 las mismas condiciones se verifican con los 22 requerimientos implementados, en la consola y en la interfaz gráfica; los valores esperados están en `docs/CHECKLIST_ENTREGA.md`, sección C.

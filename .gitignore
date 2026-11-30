@@ -1,15 +1,14 @@
 # Archivos compilados de Java
 *.class
 *.jar
+!lib/*.jar
 *.war
 
 # Carpetas de compilación de Apache NetBeans (Ant)
 /build/
 /dist/
 /nbproject/private/
-/nbproject/build-impl.xml
 /nbproject/genfiles.properties
-manifest.mf
 
 # Carpetas de Maven / Gradle (por si se migra el proyecto)
 /target/
@@ -22,5 +21,3 @@ manifest.mf
 .DS_Store
 Thumbs.db
 
-# Carpeta que crea el programa al guardar en archivos
-datos/

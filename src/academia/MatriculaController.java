@@ -1,14 +1,22 @@
 package academia;
 
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 /**
- * Controlador de las matriculas. Concentra el alta, la busqueda, el listado y
- * los totales del reporte financiero.
+ * Controlador de matriculas: registrar (con su cronograma de cuotas), anular,
+ * pagar cuotas, buscar, listar y calcular los indicadores del tablero.
+ * Tambien guarda la campana de descuento vigente.
  *
- * El alta es el punto donde se aplican las dos reglas del RF-25: no se puede
- * matricular en un ciclo sin vacantes ni repetir la matricula del mismo
- * estudiante en el mismo ciclo.
+ * Las consultas usan INNER JOIN entre matricula, estudiante, docente y ciclo,
+ * y GROUP BY para los reportes.
  *
  * @author Cachi Tantalean, Anderson Alexis
  * @author Chuquimango Verastegui, Jhocep Jhanpier
@@ -16,281 +24,376 @@ import java.util.ArrayList;
  * @author Rojas Valdivia, Jhann Frank
  */
 public class MatriculaController {
+    private PersonaController personas = new PersonaController();
+    private CicloController ciclos = new CicloController();
 
-    ArrayList<Matricula> lista = new ArrayList();
-
-    /**
-     * Agrega la matricula y aplica sus efectos: descuenta la vacante del
-     * ciclo, la guarda en el historial del estudiante y acumula el monto al
-     * docente tutor.
-     */
-    public boolean agregarMatricula(Matricula nueva_matricula) {
-        if (nueva_matricula == null) {
-            System.out.println("Error: no hay ninguna matricula que agregar");
-            return false;
-        }
-        Estudiante e = nueva_matricula.getEstudiante();
-        Docente d = nueva_matricula.getTutor();
-        Ciclo c = nueva_matricula.getCiclo();
-        if (e == null || d == null || c == null) {
-            System.out.println("Error: la matricula esta incompleta");
-            return false;
-        }
-        if (this.existeMatricula(e, c)) {
-            System.out.println("Error: el estudiante " + e.getCodigo()
-                    + " ya esta matriculado en " + c.getCodigo());
-            return false;
-        }
-        if (!c.hayVacantes()) {
-            System.out.println("SIN VACANTES: el ciclo " + c.getCodigo() + " esta "
-                    + c.getEstado() + " y no admite mas matriculados");
-            return false;
-        }
-        nueva_matricula.setCodigo(this.generarCodigo());
-        this.lista.add(nueva_matricula);
-        c.registrarMatriculado();
-        e.agregarMatricula(c);
-        d.registrarMatricula(nueva_matricula.getPrecio_final());
-        return true;
-    }
+    // ======================= REGISTRAR =======================
 
     /**
-     * Agrega una matricula recuperada de matriculas.txt. A diferencia de
-     * agregarMatricula(), no vuelve a descontar la vacante ni a asignar el
-     * codigo, porque el contador de matriculados del ciclo y el codigo ya
-     * vienen guardados en el archivo. Si se descontara otra vez, las vacantes
-     * saldrian a la mitad.
+     * Registra una matricula ya calculada. Comprueba vacantes y duplicado,
+     * y en una TRANSACCION inserta la matricula y sus cuotas (las cuotas con
+     * addBatch/executeBatch, como el INSERT multiple de la sesion 15).
      */
-    public boolean agregarDesdeArchivo(Matricula matricula_guardada) {
-        if (matricula_guardada == null) {
+    public boolean agregarMatricula(Matricula nueva) {
+        if (nueva == null || nueva.getEstudiante() == null || nueva.getTutor() == null
+                || nueva.getCiclo() == null) {
+            System.out.println("Error: la matrícula está incompleta");
             return false;
         }
-        this.lista.add(matricula_guardada);
-        return true;
-    }
+        if (nueva.getCuotas().isEmpty()) {
+            System.out.println("Error: primero calcule el precio de la matrícula");
+            return false;
+        }
+        Ciclo ciclo = this.ciclos.buscarCiclo(nueva.getCiclo().getCodigo());
+        if (ciclo == null || !ciclo.hayVacantes()) {
+            System.out.println("Error: sin vacantes, el ciclo " + nueva.getCiclo().getCodigo()
+                    + " ya está lleno o cerrado");
+            return false;
+        }
+        if (this.existeMatricula(nueva.getEstudiante().getCodigo(), ciclo.getCodigo())) {
+            System.out.println("Error: " + nueva.getEstudiante().getNombreCompleto()
+                    + " ya está matriculado en " + ciclo.getCodigo());
+            return false;
+        }
+        try (Connection con = new Conexion().conectar()) {
+            con.setAutoCommit(false);
+            try {
+                String codigo = this.generarCodigo(con);
+                PreparedStatement sql = con.prepareStatement("INSERT INTO matricula (codigo, fecha, "
+                        + "estudiante_id, docente_id, ciclo_id, forma_pago, nro_cuotas, nombre_campana, "
+                        + "desc_campana, monto_campana, monto_descuento, subtotal, recargo, precio_final, "
+                        + "cuota_mensual) VALUES (?, ?, "
+                        + "(SELECT persona_id FROM estudiante WHERE codigo = ?), "
+                        + "(SELECT persona_id FROM docente WHERE codigo = ?), "
+                        + "(SELECT id FROM ciclo WHERE codigo = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        Statement.RETURN_GENERATED_KEYS);
+                sql.setString(1, codigo);
+                sql.setDate(2, Date.valueOf(nueva.getFecha()));
+                sql.setString(3, nueva.getEstudiante().getCodigo());
+                sql.setString(4, nueva.getTutor().getCodigo());
+                sql.setString(5, ciclo.getCodigo());
+                sql.setString(6, nueva.getForma_pago());
+                sql.setInt(7, nueva.getNro_cuotas());
+                sql.setString(8, nueva.getNombre_campana());
+                sql.setDouble(9, nueva.getDesc_campana());
+                sql.setDouble(10, nueva.getMonto_campana());
+                sql.setDouble(11, nueva.getMonto_descuento());
+                sql.setDouble(12, nueva.getSubtotal());
+                sql.setDouble(13, nueva.getRecargo());
+                sql.setDouble(14, nueva.getPrecio_final());
+                sql.setDouble(15, nueva.getCuota_mensual());
+                sql.executeUpdate();
+                ResultSet llaves = sql.getGeneratedKeys();
+                llaves.next();
+                int id_matricula = llaves.getInt(1);
 
-    public void listarMatriculas() {
-        if (this.lista.isEmpty()) {
-            System.out.println("No hay matriculas registradas");
-            return;
-        }
-        for (int i = 0; i < this.lista.size(); i++) {
-            this.lista.get(i).verDatos();
-        }
-    }
-
-    /**
-     * Sobrecarga: lista solo las matriculas con la forma de pago indicada,
-     * que puede ser CONTADO o FRACCIONADO.
-     */
-    public void listarMatriculas(String forma_pago) {
-        int encontrados = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            Matricula m = this.lista.get(i);
-            if (m.getForma_pago() != null && m.getForma_pago().equalsIgnoreCase(forma_pago)) {
-                m.verDatos();
-                encontrados = encontrados + 1;
-            }
-        }
-        if (encontrados == 0) {
-            System.out.println("No hay matriculas con forma de pago " + forma_pago);
-        }
-    }
-
-    /**
-     * Sobrecarga: lista las matriculas de un ciclo.
-     */
-    public void listarMatriculas(Ciclo ciclo) {
-        int encontrados = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            Matricula m = this.lista.get(i);
-            if (m.getCiclo() == ciclo) {
-                m.verDatos();
-                encontrados = encontrados + 1;
-            }
-        }
-        if (encontrados == 0) {
-            System.out.println("No hay matriculas en ese ciclo");
-        }
-    }
-
-    public boolean existeMatricula(Estudiante estudiante, Ciclo ciclo) {
-        for (int i = 0; i < this.lista.size(); i++) {
-            Matricula m = this.lista.get(i);
-            if (m.getEstudiante() == estudiante && m.getCiclo() == ciclo) {
+                PreparedStatement sql_cuota = con.prepareStatement("INSERT INTO cuota (matricula_id, numero, "
+                        + "monto, fec_vencimiento, pagada) VALUES (?, ?, ?, ?, 0)");
+                for (Cuota c : nueva.getCuotas()) {
+                    sql_cuota.setInt(1, id_matricula);
+                    sql_cuota.setInt(2, c.getNumero());
+                    sql_cuota.setDouble(3, c.getMonto());
+                    sql_cuota.setDate(4, Date.valueOf(c.getFec_vencimiento()));
+                    sql_cuota.addBatch();
+                }
+                sql_cuota.executeBatch();
+                con.commit();
+                nueva.setCodigo(codigo);
                 return true;
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos al registrar la matrícula: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Siguiente codigo correlativo MAT-001, MAT-002, ... Toma el numero mas
+     * alto que exista; si un codigo tiene otro formato lo salta (try/catch).
+     */
+    private String generarCodigo(Connection con) throws SQLException {
+        ResultSet res = con.prepareStatement("SELECT codigo FROM matricula").executeQuery();
+        int mayor = 0;
+        while (res.next()) {
+            try {
+                int numero = Integer.parseInt(res.getString("codigo").substring(4));
+                if (numero > mayor) {
+                    mayor = numero;
+                }
+            } catch (NumberFormatException | StringIndexOutOfBoundsException e) {
+                // codigo con otro formato: no cuenta para el correlativo
             }
         }
-        return false;
+        return String.format("MAT-%03d", mayor + 1);
+    }
+
+    // ======================= PAGAR Y ANULAR =======================
+
+    /**
+     * Paga una cuota con la fecha de hoy. Primero la valida el modelo (no se
+     * paga dos veces) y despues se actualiza la base de datos.
+     */
+    public boolean registrarPagoCuota(String codigo_matricula, int numero) {
+        Matricula m = this.buscarMatricula(codigo_matricula);
+        if (m == null) {
+            System.out.println("Error: no existe la matrícula " + codigo_matricula);
+            return false;
+        }
+        if (!m.registrarPagoCuota(numero)) {
+            return false;
+        }
+        try (Connection con = new Conexion().conectar()) {
+            PreparedStatement sql = con.prepareStatement("UPDATE cuota SET pagada = 1, fec_pago = ? "
+                    + "WHERE numero = ? AND pagada = 0 "
+                    + "AND matricula_id = (SELECT id FROM matricula WHERE codigo = ?)");
+            sql.setDate(1, Date.valueOf(LocalDate.now()));
+            sql.setInt(2, numero);
+            sql.setString(3, codigo_matricula);
+            return sql.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos al registrar el pago: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Anula (elimina) una matricula solo si no tiene cuotas pagadas. Sus
+     * cuotas se borran solas por el ON DELETE CASCADE (composicion) y la
+     * vacante vuelve al ciclo porque los matriculados se cuentan con COUNT.
+     */
+    public boolean eliminarMatricula(String codigo) {
+        Matricula m = this.buscarMatricula(codigo);
+        if (m == null) {
+            System.out.println("Error: no existe la matrícula " + codigo);
+            return false;
+        }
+        if (m.contarCuotasPagadas() > 0) {
+            System.out.println("Error: no se puede anular " + codigo + " porque ya tiene "
+                    + m.contarCuotasPagadas() + " cuota(s) pagada(s)");
+            return false;
+        }
+        try (Connection con = new Conexion().conectar()) {
+            PreparedStatement sql = con.prepareStatement("DELETE FROM matricula WHERE codigo = ?");
+            sql.setString(1, codigo);
+            return sql.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos al anular la matrícula: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // ======================= BUSCAR Y LISTAR =======================
+
+    /**
+     * Lee las matriculas que cumplen la condicion. Primero carga los
+     * catalogos (estudiantes, docentes y ciclos) en HashMap por codigo; luego
+     * un SELECT con INNER JOIN indica que estudiante, tutor y ciclo tiene cada
+     * matricula; al final se leen las cuotas y cada matricula las crea.
+     */
+    private ArrayList<Matricula> consultar(String condicion, Object... valores) {
+        ArrayList<Matricula> lista = new ArrayList();
+        HashMap<String, Estudiante> estudiantes = new HashMap();
+        for (Estudiante e : this.personas.listarEstudiantes()) {
+            estudiantes.put(e.getCodigo(), e);
+        }
+        HashMap<String, Docente> docentes = new HashMap();
+        for (Docente d : this.personas.listarDocentes()) {
+            docentes.put(d.getCodigo(), d);
+        }
+        HashMap<String, Ciclo> catalogo = new HashMap();
+        for (Ciclo c : this.ciclos.listarCiclos()) {
+            catalogo.put(c.getCodigo(), c);
+        }
+        HashMap<String, Matricula> por_codigo = new HashMap();
+        try (Connection con = new Conexion().conectar()) {
+            PreparedStatement sql = con.prepareStatement("SELECT m.codigo, m.fecha, m.forma_pago, "
+                    + "m.nro_cuotas, m.nombre_campana, m.desc_campana, m.monto_campana, m.monto_descuento, "
+                    + "m.subtotal, m.recargo, m.precio_final, m.cuota_mensual, "
+                    + "e.codigo AS cod_estudiante, d.codigo AS cod_docente, c.codigo AS cod_ciclo "
+                    + "FROM matricula m "
+                    + "INNER JOIN estudiante e ON e.persona_id = m.estudiante_id "
+                    + "INNER JOIN docente d ON d.persona_id = m.docente_id "
+                    + "INNER JOIN ciclo c ON c.id = m.ciclo_id " + condicion);
+            for (int i = 0; i < valores.length; i++) {
+                sql.setObject(i + 1, valores[i]);
+            }
+            ResultSet res = sql.executeQuery();
+            while (res.next()) {
+                Matricula m = new Matricula(estudiantes.get(res.getString("cod_estudiante")),
+                        docentes.get(res.getString("cod_docente")),
+                        catalogo.get(res.getString("cod_ciclo")), null);
+                m.setCodigo(res.getString("codigo"));
+                m.setFecha(res.getDate("fecha").toLocalDate());
+                m.setForma_pago(res.getString("forma_pago"));
+                if (m.getForma_pago().equals("FRACCIONADO")) {
+                    m.setNro_cuotas(res.getInt("nro_cuotas"));
+                }
+                m.cargarCampana(res.getString("nombre_campana"), res.getDouble("desc_campana"));
+                m.cargarMontos(res.getDouble("monto_campana"), res.getDouble("monto_descuento"),
+                        res.getDouble("subtotal"), res.getDouble("recargo"),
+                        res.getDouble("precio_final"), res.getDouble("cuota_mensual"));
+                lista.add(m);
+                por_codigo.put(m.getCodigo(), m);
+            }
+            ResultSet cuotas = con.prepareStatement("SELECT m.codigo AS cod_matricula, q.numero, q.monto, "
+                    + "q.fec_vencimiento, q.pagada, q.fec_pago FROM cuota q "
+                    + "INNER JOIN matricula m ON m.id = q.matricula_id ORDER BY m.codigo, q.numero").executeQuery();
+            while (cuotas.next()) {
+                Matricula m = por_codigo.get(cuotas.getString("cod_matricula"));
+                if (m != null) {
+                    Date pago = cuotas.getDate("fec_pago");
+                    m.agregarCuotaGuardada(cuotas.getInt("numero"), cuotas.getDouble("monto"),
+                            cuotas.getDate("fec_vencimiento").toLocalDate(), cuotas.getBoolean("pagada"),
+                            pago == null ? null : pago.toLocalDate());
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos al listar las matrículas: " + e.getMessage());
+        }
+        return lista;
+    }
+
+    public ArrayList<Matricula> listarMatriculas() {
+        return this.consultar("ORDER BY m.codigo");
+    }
+
+    // Sobrecarga: solo las matriculas con esa forma de pago (CONTADO o FRACCIONADO)
+    public ArrayList<Matricula> listarMatriculas(String forma_pago) {
+        return this.consultar("WHERE m.forma_pago = ? ORDER BY m.codigo", forma_pago.toUpperCase());
+    }
+
+    // Sobrecarga: solo las matriculas de un ciclo
+    public ArrayList<Matricula> listarMatriculas(Ciclo ciclo) {
+        return this.consultar("WHERE c.codigo = ? ORDER BY m.codigo", ciclo.getCodigo());
     }
 
     public Matricula buscarMatricula(String codigo) {
         if (codigo == null) {
             return null;
         }
-        for (int i = 0; i < this.lista.size(); i++) {
-            Matricula m = this.lista.get(i);
-            if (m.getCodigo() != null && m.getCodigo().equalsIgnoreCase(codigo.trim())) {
-                return m;
-            }
-        }
-        return null;
+        ArrayList<Matricula> lista = this.consultar("WHERE m.codigo = ?", codigo.trim().toUpperCase());
+        return lista.isEmpty() ? null : lista.get(0);
     }
 
-    public Matricula obtenerMatricula(int posicion) {
-        try {
-            return this.lista.get(posicion);
-        } catch (IndexOutOfBoundsException e) {
-            System.out.println("Error: la posicion " + posicion + " no existe. La lista tiene "
-                    + this.lista.size() + " matricula(s)");
-            return null;
-        }
+    // true si el estudiante ya esta matriculado en el ciclo (consulta con JOIN y filtro)
+    public boolean existeMatricula(String codigo_estudiante, String codigo_ciclo) {
+        return this.numero("SELECT COUNT(*) FROM matricula m "
+                + "INNER JOIN estudiante e ON e.persona_id = m.estudiante_id "
+                + "INNER JOIN ciclo c ON c.id = m.ciclo_id WHERE e.codigo = ? AND c.codigo = ?",
+                codigo_estudiante, codigo_ciclo) > 0;
     }
 
-    /**
-     * Genera el siguiente codigo MAT-n tomando el numero mas alto que ya
-     * existe. No se usa el tamanio de la lista porque, despues de anular una
-     * matricula, el tamanio baja y se repetiria un codigo que ya esta en uso.
-     */
-    public String generarCodigo() {
-        int mayor = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            String codigo = this.lista.get(i).getCodigo();
-            try {
-                int numero = Integer.parseInt(codigo.substring(4));
-                if (numero > mayor) {
-                    mayor = numero;
-                }
-            } catch (NumberFormatException | StringIndexOutOfBoundsException e) {
-                // un codigo con otro formato no cuenta para el correlativo
-            }
-        }
-        return "MAT-" + (mayor + 1);
-    }
+    // ======================= CAMPANA DE DESCUENTO =======================
 
-    /**
-     * Anula una matricula (RF-28). Solo se permite si todavia no se pago
-     * ninguna cuota. Al anularla:
-     * - la vacante vuelve al ciclo (y el ciclo se reabre si estaba lleno),
-     * - el ciclo sale del historial del estudiante,
-     * - el tutor deja de contar esa matricula,
-     * - y sus cuotas desaparecen con ella, porque son parte de la matricula
-     *   (composicion).
-     */
-    public boolean eliminarMatricula(String codigo) {
-        Matricula m = this.buscarMatricula(codigo);
-        if (m == null) {
-            System.out.println("Error: no se encontro la matricula " + codigo);
+    // Guarda una campana nueva; desde ese momento es la vigente
+    public boolean registrarCampana(Campana campana) {
+        if (campana == null || campana.getNombre() == null) {
+            System.out.println("Error: la campaña está incompleta");
             return false;
         }
-        if (m.contarCuotasPagadas() > 0) {
-            System.out.println("Error: la matricula " + m.getCodigo() + " ya tiene "
-                    + m.contarCuotasPagadas() + " cuota(s) pagada(s); no se puede anular");
+        try (Connection con = new Conexion().conectar()) {
+            PreparedStatement sql = con.prepareStatement("INSERT INTO campana (nombre, descuento, fec_registro) "
+                    + "VALUES (?, ?, ?)");
+            sql.setString(1, campana.getNombre());
+            sql.setDouble(2, campana.getDescuento());
+            sql.setDate(3, Date.valueOf(LocalDate.now()));
+            return sql.executeUpdate() == 1;
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos al guardar la campaña: " + e.getMessage());
             return false;
         }
-        m.getCiclo().liberarVacante();
-        m.getEstudiante().quitarMatricula(m.getCiclo());
-        m.getTutor().quitarMatricula(m.getPrecio_final());
-        this.lista.remove(m);
-        System.out.println("Matricula " + m.getCodigo() + " anulada. El ciclo " + m.getCiclo().getCodigo()
-                + " tiene ahora " + m.getCiclo().vacantesDisponibles() + " vacante(s)");
-        return true;
     }
 
-    // Suma de lo efectivamente cobrado en cuotas pagadas (RF-27, RF-37)
-    public double calcularMontoRecaudado() {
-        double total = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            total = total + this.lista.get(i).calcularMontoPagado();
-        }
-        return Math.round(total * 100) / 100.0;
-    }
-
-    // Suma de lo que falta cobrar (RF-27, RF-37)
-    public double calcularSaldoPorCobrar() {
-        double total = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            total = total + this.lista.get(i).calcularSaldoPendiente();
-        }
-        return Math.round(total * 100) / 100.0;
-    }
-
-    /**
-     * Ordena las matriculas por precio final, de mayor a menor, con el metodo
-     * de la burbuja.
-     */
-    public void ordenarPorPrecio() {
-        for (int i = 0; i < this.lista.size() - 1; i++) {
-            for (int j = i + 1; j < this.lista.size(); j++) {
-                if (this.lista.get(i).getPrecio_final() < this.lista.get(j).getPrecio_final()) {
-                    Matricula temporal = this.lista.get(i);
-                    this.lista.set(i, this.lista.get(j));
-                    this.lista.set(j, temporal);
-                }
+    // La campana vigente es la ultima registrada (la de id mas alto).
+    // Se busca con una subconsulta MAX(id).
+    public Campana obtenerCampanaVigente() {
+        try (Connection con = new Conexion().conectar()) {
+            ResultSet res = con.prepareStatement("SELECT nombre, descuento FROM campana "
+                    + "WHERE id = (SELECT MAX(id) FROM campana)").executeQuery();
+            if (res.next()) {
+                return new Campana(res.getString("nombre"), res.getDouble("descuento"));
             }
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos al leer la campaña: " + e.getMessage());
         }
+        return new Campana("SIN CAMPANA", 0);
     }
 
-    public double calcularIngresoTotal() {
-        double total = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            total = total + this.lista.get(i).getPrecio_final();
-        }
-        return total;
-    }
+    // ======================= INDICADORES Y REPORTES =======================
 
-    public double calcularTotalDescuentos() {
-        double total = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            total = total + this.lista.get(i).getMonto_descuento();
-        }
-        return total;
-    }
-
-    public double calcularTotalRecargos() {
-        double total = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            total = total + this.lista.get(i).getRecargo();
-        }
-        return total;
-    }
-
-    public int contarPorFormaPago(String forma_pago) {
-        int contador = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            Matricula m = this.lista.get(i);
-            if (m.getForma_pago() != null && m.getForma_pago().equalsIgnoreCase(forma_pago)) {
-                contador = contador + 1;
+    // Ejecuta una consulta que devuelve un solo numero
+    private double numero(String consulta, Object... valores) {
+        try (Connection con = new Conexion().conectar()) {
+            PreparedStatement sql = con.prepareStatement(consulta);
+            for (int i = 0; i < valores.length; i++) {
+                sql.setObject(i + 1, valores[i]);
             }
+            ResultSet res = sql.executeQuery();
+            res.next();
+            return res.getDouble(1);
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos: " + e.getMessage());
+            return 0;
         }
-        return contador;
-    }
-
-    public int contarPorTipo(String tipo) {
-        int contador = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            if (this.lista.get(i).getCiclo().getTipo().equalsIgnoreCase(tipo)) {
-                contador = contador + 1;
-            }
-        }
-        return contador;
-    }
-
-    public int contarPorCategoria(String categoria) {
-        int contador = 0;
-        for (int i = 0; i < this.lista.size(); i++) {
-            if (this.lista.get(i).getCiclo().calcularCategoria().equalsIgnoreCase(categoria)) {
-                contador = contador + 1;
-            }
-        }
-        return contador;
     }
 
     public int getCantidad() {
-        return this.lista.size();
+        return (int) this.numero("SELECT COUNT(*) FROM matricula");
     }
 
-    public ArrayList<Matricula> getLista() {
-        return this.lista;
+    public double calcularIngresoTotal() {
+        return this.numero("SELECT COALESCE(SUM(precio_final), 0) FROM matricula");
+    }
+
+    // Suma de las cuotas pagadas
+    public double calcularMontoRecaudado() {
+        return this.numero("SELECT COALESCE(SUM(monto), 0) FROM cuota WHERE pagada = 1");
+    }
+
+    public double calcularSaldoPorCobrar() {
+        return Math.round((this.calcularIngresoTotal() - this.calcularMontoRecaudado()) * 100) / 100.0;
+    }
+
+    public double calcularTotalDescuentos() {
+        return this.numero("SELECT COALESCE(SUM(monto_campana + monto_descuento), 0) FROM matricula");
+    }
+
+    public double calcularTotalRecargos() {
+        return this.numero("SELECT COALESCE(SUM(recargo), 0) FROM matricula");
+    }
+
+    public int contarPorFormaPago(String forma_pago) {
+        return (int) this.numero("SELECT COUNT(*) FROM matricula WHERE forma_pago = ?", forma_pago);
+    }
+
+    // Matriculas de un tipo de ciclo (REGULAR o INTENSIVO): JOIN con ciclo
+    public int contarPorTipo(String tipo_ciclo) {
+        return (int) this.numero("SELECT COUNT(*) FROM matricula m INNER JOIN ciclo c ON c.id = m.ciclo_id "
+                + "WHERE c.tipo_ciclo = ?", tipo_ciclo);
+    }
+
+    /**
+     * Reporte por ciclo para el grafico de barras: LEFT JOIN de ciclo con
+     * matricula y GROUP BY. Cada fila tiene: codigo, nombre, vacantes,
+     * cantidad de matriculas e ingreso del ciclo.
+     */
+    public ArrayList<Object[]> reportePorCiclo() {
+        ArrayList<Object[]> filas = new ArrayList();
+        try (Connection con = new Conexion().conectar()) {
+            ResultSet res = con.prepareStatement("SELECT c.codigo, c.nombre, c.vacantes, "
+                    + "COUNT(m.id) AS matriculas, COALESCE(SUM(m.precio_final), 0) AS ingreso "
+                    + "FROM ciclo c LEFT JOIN matricula m ON m.ciclo_id = c.id "
+                    + "GROUP BY c.id, c.codigo, c.nombre, c.vacantes ORDER BY c.codigo").executeQuery();
+            while (res.next()) {
+                filas.add(new Object[]{res.getString("codigo"), res.getString("nombre"),
+                    res.getInt("vacantes"), res.getInt("matriculas"), res.getDouble("ingreso")});
+            }
+        } catch (SQLException e) {
+            System.out.println("Error de base de datos en el reporte por ciclo: " + e.getMessage());
+        }
+        return filas;
     }
 }
